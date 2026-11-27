@@ -212,11 +212,15 @@ function gameCards(parent){
       event.preventDefault();selectGame(g.id,"game");
     };
     art.setAttribute("aria-hidden","true");
-    if(typeof g.coverUrl==="string"&&g.coverUrl.trim()){
+    var customCover=typeof g.coverUrl==="string"?g.coverUrl.trim():"";
+    var defaultCover=!customCover&&g.id==="the-last-hearth";
+    var cover=customCover||(defaultCover?new URL("assets/last-hearth.webp",location.href).href:"");
+    if(cover){
       try{
-        var url=new URL(g.coverUrl.trim());
+        var url=new URL(cover);
         if(url.protocol==="https:"){
           var img=el("img");img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";
+          if(defaultCover){img.style.objectFit="contain";art.title="Artwork: Biruk Okami — Pixel Pub Pack";}
           img.onerror=function(){img.remove();};img.src=url.href;art.append(img);
         }
       }catch(e){}
