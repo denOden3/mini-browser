@@ -17,7 +17,7 @@ a{color:var(--forest)}[hidden]{display:none!important}.shell{max-width:1080px;ma
 .btn.primary{background:var(--forest);border-color:var(--forest);color:#fff}.btn.ghost{background:transparent}.btn.warn{border-color:#d8bcb0;color:#994938}.btn.slim{padding:7px 10px;min-height:32px;font-size:11px}
 .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:13px}
 .panel,.gamecard{background:var(--paper);border:1px solid var(--border);border-radius:14px;box-shadow:0 3px 10px #211a1008}
-.gamecard{padding:18px;display:flex;flex-direction:column;gap:14px;min-height:178px}.gamecard h2{font-family:Georgia,serif;font-size:20px;margin:0 0 5px}.gamecard p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}.gamehead{display:flex;gap:11px;align-items:start}.gameicon{height:44px;width:44px;display:grid;place-items:center;background:#eff1e6;border-radius:10px;font-size:25px;flex:none}.gamehead .meta{font-size:11px;color:#a07948;margin-bottom:7px}.gamecard .actions{margin-top:auto}
+.shelf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.gamecard{padding:14px;display:grid;grid-template-columns:112px minmax(0,1fr);gap:15px;align-items:stretch;color:var(--ink);text-decoration:none;transition:box-shadow .15s,border-color .15s}.gamecard:hover{border-color:#9aada0;box-shadow:0 4px 14px #211a1014}.gameart{aspect-ratio:1;display:grid;place-items:center;align-self:start;background:#eff1e6;border-radius:9px;font-size:40px;overflow:hidden;position:relative}.gameart img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}.gameinfo{display:flex;flex-direction:column;min-width:0;gap:6px;padding:1px 0}.gamecard h2{font-family:Georgia,serif;font-size:20px;margin:0;overflow-wrap:anywhere}.gamecard p{margin:0;color:var(--muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere}.gameinfo .meta{font-size:11px;color:#84633b;margin-top:auto;padding-top:7px;border-top:1px solid var(--border);overflow-wrap:anywhere}.gameinfo .saved{font-size:10px;color:var(--muted);display:block;margin-top:3px}@media(max-width:800px){.shelf-grid{grid-template-columns:1fr}}@media(max-width:420px){.gamecard{grid-template-columns:76px minmax(0,1fr);gap:10px;padding:11px}.gameart{font-size:30px}.gamecard h2{font-size:18px}}
 .panel{padding:18px;margin-bottom:15px}.panel h2{font-family:Georgia,serif;font-size:21px;margin:0 0 10px}.panel h3{font-size:14px;margin:0 0 8px}.small{font-size:12px;color:var(--muted);line-height:1.55}.warning{background:#fff5e5;border:1px solid #e7d5b2;border-radius:10px;padding:10px 12px;color:#655039;font-size:12px;line-height:1.6;margin:16px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:15px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.stat{background:#f0f4eb;padding:11px 9px;border:1px solid #dfe7dc;border-radius:10px;min-width:0}.stat b{font-size:16px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stat small{font-size:10px;color:var(--muted);display:block;overflow-wrap:anywhere;margin-top:4px}
 .label{font-size:12px;font-weight:700;margin:10px 0 5px;display:block}.field{width:100%;min-width:0;border-radius:9px;border:1px solid #cec9bd;background:#fff;color:var(--ink);padding:10px 11px;font-size:13px;line-height:1.5}.field:focus{border-color:#749987;outline:2px solid #e5efe5}.field.long{min-height:96px;resize:vertical}.field.prompt{min-height:280px;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
 details.editor{background:#fffdf9;border:1px solid var(--border);border-radius:12px;margin:9px 0;padding:0 14px}details.editor>summary{cursor:pointer;font-weight:750;padding:14px 0;font-size:13px}details.editor[open]>summary{border-bottom:1px solid var(--border);margin-bottom:11px}.editor .hint{font-size:11px;color:var(--muted);margin:5px 0 12px}.editor .field{margin-bottom:12px}.divider{height:1px;background:var(--border);margin:14px 0}.checkpoint{font-size:13px;color:#55715e}.journal{display:grid;gap:8px}.entry{padding:11px;border:1px solid var(--border);border-radius:9px;background:#fff}.entry small{display:block;color:#967b58;font-size:10px;margin-bottom:5px}.entry p{white-space:pre-wrap;margin:0;font-size:12px;line-height:1.55}.entry .end{margin-top:8px;display:flex;justify-content:flex-end}
@@ -40,6 +40,7 @@ var emptyGame=function(name){
     id:"game-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),
     title:name||"Untitled Adventure",
     icon:"📖",
+    coverUrl:"",
     summary:"",
     checkpoint:"New adventure",
     protagonist:"",
@@ -154,7 +155,7 @@ function el(tag,className,text){
 }
 function append(parent){for(var i=1;i<arguments.length;i++)parent.append(arguments[i]);return parent;}
 function button(text,fn,cls){var b=el("button","btn "+(cls||""),text);b.type="button";b.onclick=fn;return b;}
-function noticeText(){return "Starter state imported from our roleplay recap. Review the save before using it as canon. Saves currently live in this browser only—not yet in an online database.";}
+
 function updated(g){return g?.updatedAt?new Date(g.updatedAt).toLocaleString(): "Not saved";}
 function statPairs(g){
   return String(g.quickStats||"").split(/\r?\n/).filter(Boolean).slice(0,6).map(function(v){
@@ -174,7 +175,8 @@ function showNotice(message){
 }
 function heading(container,eyebrow,title,description,actions){
   var hero=el("section","hero"),left=el("div");
-  append(left,el("div","eyebrow",eyebrow),el("h1","",title),el("p","",description));
+  append(left,el("div","eyebrow",eyebrow),el("h1","",title));
+  if(description)left.append(el("p","",description));
   hero.append(left);
   if(actions)hero.append(actions);
   container.append(hero);
@@ -183,7 +185,7 @@ function shell(){
   document.body.classList.remove("compact");
   var header=el("header","mast"),inner=el("div","inner");
   var logo=el("div","logo"),symbol=el("div","sigil","✦"),words=el("div");
-  append(words,el("div","brand","Mini Library"),el("div","tagline","Your stories, safely carried between chats"));
+  words.append(el("div","brand","Mini Library"));
   append(logo,symbol,words);
   append(inner,logo,el("div","chip","LOCAL SAVE · v0.1"));
   header.append(inner);
@@ -199,22 +201,36 @@ function shell(){
   return main;
 }
 function gameCards(parent){
-  var grid=el("div","grid");
+  var grid=el("div","shelf-grid");
+  if(!db.games.length){parent.append(el("div","empty","No games in your collection yet."));return;}
   db.games.forEach(function(g){
-    var card=el("article","gamecard"),head=el("div","gamehead"),icon=el("div","gameicon",g.icon||"📖"),words=el("div");
-    append(words,el("div","meta",g.checkpoint||"New story"),el("h2","",g.title),el("p","",g.summary||"A new story awaiting its first chapter."));
-    append(head,icon,words);card.append(head);
-    var actions=el("div","actions");
-    append(actions,button("Open Save",function(){selectGame(g.id,"game");},"primary"),
-      button("Generate Prompt",function(){selectGame(g.id,"prompt");}));
-    append(card,actions);grid.append(card);
+    var card=el("a","gamecard"),art=el("div","gameart",g.icon||"📖"),words=el("div","gameinfo");
+    card.href="?game="+encodeURIComponent(g.id);
+    card.setAttribute("aria-label","Open "+g.title);
+    card.onclick=function(event){
+      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
+      event.preventDefault();selectGame(g.id,"game");
+    };
+    art.setAttribute("aria-hidden","true");
+    if(typeof g.coverUrl==="string"&&g.coverUrl.trim()){
+      try{
+        var url=new URL(g.coverUrl.trim());
+        if(url.protocol==="https:"){
+          var img=el("img");img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";
+          img.onerror=function(){img.remove();};img.src=url.href;art.append(img);
+        }
+      }catch(e){}
+    }
+    var meta=el("div","meta",g.checkpoint||"New story");
+    if(g.updatedAt)meta.append(el("span","saved","Last saved: "+updated(g)));
+    append(words,el("h2","",g.title),el("p","",g.summary||"A new story awaiting its first chapter."),meta);
+    append(card,art,words);grid.append(card);
   });
   parent.append(grid);
 }
 function renderLibrary(main){
   var acts=el("div","actions");acts.append(button("＋ New Game",createGame,"primary"));
-  heading(main,"THE GAME SHELF","Every adventure has a home.","Save canon, progress, and continuation prompts independently of the length of a ChatGPT conversation.",acts);
-  var warning=el("div","warning",noticeText());main.append(warning);
+  heading(main,"THE GAME SHELF","Every adventure has a home.","",acts);
   gameCards(main);
 }
 function summaryCard(main,g){
@@ -232,7 +248,7 @@ function summaryCard(main,g){
   main.append(card);
 }
 var fields=[
-  ["identity","Identity & style",[["title","Game title",false],["icon","Game icon (emoji)",false],["summary","One-line description",true],["checkpoint","Current day / checkpoint",false],["quickStats","Compact tracker stats: label|value, one per line",true]]],
+  ["identity","Identity & style",[["title","Game title",false],["icon","Game icon (emoji)",false],["coverUrl","Cover image URL (optional HTTPS image link)",false],["summary","One-line description",true],["checkpoint","Current day / checkpoint",false],["quickStats","Compact tracker stats: label|value, one per line",true]]],
   ["canon","Characters & game rules",[["protagonist","Player character",true],["rules","Narration rules and boundaries",true],["world","World and permanent canon",true],["cast","Important NPCs and relationships",true]]],
   ["state","Current state",[["scene","Where the story is paused",true],["inventory","Inventory & known resources",true],["finances","Treasury, commitments, and debts",true],["quests","Projects, quests, and priorities",true]]]
 ];
