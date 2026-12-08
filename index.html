@@ -25,6 +25,11 @@ details.editor{background:#fffdf9;border:1px solid var(--border);border-radius:1
 body.compact{background:#f6f3ec}body.compact .compact-shell{max-width:780px;margin:0 auto;padding:10px}.compact-card{background:#fffdf9;border:1px solid #d9d3c5;border-radius:10px;padding:10px}.compact-title{display:flex;justify-content:space-between;align-items:center;gap:7px;font-size:12px;font-weight:800}.compact-meta{font-size:10px;color:var(--muted)}.compact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.compact-grid>div{background:#eaf0e8;text-align:center;padding:8px 3px;border-radius:7px;min-width:0}.compact-grid b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.compact-grid small{display:block;font-size:10px;color:#637167;overflow:hidden;text-overflow:ellipsis}.compact-link{display:block;text-align:center;font-size:11px;margin-top:7px}
 @media(max-width:650px){.shell{padding:0 12px 28px}.mast .inner{padding:11px 12px}.brand{font-size:19px}.mast .chip{font-size:10px;padding:5px 7px}.sigil{width:34px;height:34px}.hero{padding:20px 0 14px}.panel{padding:14px}.two{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.gamecard{min-height:unset}.hero h1{font-size:27px}.nav button{padding:8px 10px}}
 @media(max-width:360px){.brand{font-size:16px}.stats{gap:4px}.stat{padding:8px 5px}.stat b{font-size:13px}.mast .chip{display:none}}
+
+/* Game dashboard: all panels read the same local save as the HUD and prompt. */
+.game-head{display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:18px;align-items:center;padding:18px;margin:12px 0 12px}.game-head .gameart{width:100px}.game-head h1{font-family:Georgia,serif;font-size:clamp(24px,4vw,36px);line-height:1.16;margin:4px 0 5px;overflow-wrap:anywhere}.game-head p{margin:0 0 7px;overflow-wrap:anywhere}.game-head .checkpoint{font-weight:650;overflow-wrap:anywhere}.game-head-actions{display:flex;flex-direction:column;gap:7px;align-items:stretch}.game-back{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:12px;text-decoration:none;font-weight:650}.game-back:hover{text-decoration:underline}
+.game-tabs{display:flex;overflow-x:auto;gap:5px;margin:0 0 16px;padding:0 0 4px;border-bottom:1px solid var(--border);scrollbar-width:thin}.game-tabs button{white-space:nowrap;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:7px 7px 0 0;padding:12px 13px;color:var(--muted);font-size:13px;font-weight:650}.game-tabs button[aria-current=page]{background:var(--sage);color:var(--forest);border-bottom-color:var(--forest)}.game-tabs button:hover{background:var(--sage)}.game-body{min-width:0}.game-body .panel{margin-bottom:12px}.game-body .stats{margin:0;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}.game-body .stat b{font-size:22px;white-space:normal;overflow-wrap:anywhere}.game-body .stat small{font-size:11px}.game-reading{white-space:pre-wrap;line-height:1.7;font-size:14px;overflow-wrap:anywhere;margin:8px 0 0}.game-panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.game-panel-head h2{margin:0}.game-edit{font-size:12px;padding:6px 10px;min-height:32px}.game-edit-form{margin-top:12px}.game-edit-form .field.long{min-height:170px}.game-notes{display:grid;gap:9px;margin-top:12px}.game-note{padding:12px;border:1px solid var(--border);border-radius:9px;background:#fff;min-width:0}.game-note h3{font-size:14px;margin:0 0 4px}.game-note p{margin:0;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.game-note-grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.game-journal-preview{display:grid;gap:8px;margin-top:12px}.game-body .status{margin:5px 0 12px}.game-settings-fields{margin-bottom:16px}.game-body .empty{margin:8px 0 0}
+@media(max-width:650px){.game-head{grid-template-columns:76px minmax(0,1fr);gap:12px;padding:13px}.game-head .gameart{width:76px}.game-head-actions{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.game-head-actions .btn{flex:1}.game-tabs button{padding:10px 11px}.game-body .stat b{font-size:18px}.game-note-grid{grid-template-columns:1fr}.game-reading{font-size:13px}}
 </style>
 </head>
 <body>
@@ -132,6 +137,7 @@ function load(){
 }
 var db=load();
 var view="library", active=db.active||db.games[0]?.id||null;
+var gameTab="overview";
 var params=new URLSearchParams(location.search);
 if(params.has("game")&&db.games.some(function(g){return g.id===params.get("game");})){
   active=params.get("game");view="game";
@@ -165,7 +171,7 @@ function statPairs(g){
 function go(next){view=next;render();}
 function selectGame(gameId,next){
   if(!db.games.some(function(g){return g.id===gameId;}))return;
-  active=gameId;persist();view=next||"game";render();
+  active=gameId;gameTab="overview";persist();view=next||"game";render();
 }
 function showNotice(message){
   var old=document.getElementById("mini-notice");
@@ -191,7 +197,7 @@ function shell(){
   header.append(inner);
   var main=el("main","shell");
   var nav=el("nav","nav");nav.setAttribute("aria-label","Mini pages");
-  [["library","Library"],["game","Game Save"],["prompt","Play / Prompt"],["backups","Backups"]].forEach(function(item){
+  [["library","Library"],["game","Game"],["prompt","Play / Prompt"],["backups","Backups"]].forEach(function(item){
     var b=el("button","",item[1]);
     b.type="button";b.setAttribute("aria-current",item[0]===view?"page":"false");
     b.onclick=function(){go(item[0]);};nav.append(b);
@@ -200,17 +206,8 @@ function shell(){
   app.replaceChildren(header,main);
   return main;
 }
-function gameCards(parent){
-  var grid=el("div","shelf-grid");
-  if(!db.games.length){parent.append(el("div","empty","No games in your collection yet."));return;}
-  db.games.forEach(function(g){
-    var card=el("a","gamecard"),art=el("div","gameart",g.icon||"📖"),words=el("div","gameinfo");
-    card.href="?game="+encodeURIComponent(g.id);
-    card.setAttribute("aria-label","Open "+g.title);
-    card.onclick=function(event){
-      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
-      event.preventDefault();selectGame(g.id,"game");
-    };
+function gameArtwork(g){
+  var art=el("div","gameart",g.icon||"📖");
     art.setAttribute("aria-hidden","true");
     var customCover=typeof g.coverUrl==="string"?g.coverUrl.trim():"";
     var defaultCover=!customCover&&g.id==="the-last-hearth";
@@ -225,6 +222,19 @@ function gameCards(parent){
         }
       }catch(e){}
     }
+  return art;
+}
+function gameCards(parent){
+  var grid=el("div","shelf-grid");
+  if(!db.games.length){parent.append(el("div","empty","No games in your collection yet."));return;}
+  db.games.forEach(function(g){
+    var card=el("a","gamecard"),art=gameArtwork(g),words=el("div","gameinfo");
+    card.href="?game="+encodeURIComponent(g.id);
+    card.setAttribute("aria-label","Open "+g.title);
+    card.onclick=function(event){
+      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
+      event.preventDefault();selectGame(g.id,"game");
+    };
     var meta=el("div","meta",g.checkpoint||"New story");
     if(g.updatedAt)meta.append(el("span","saved","Last saved: "+updated(g)));
     append(words,el("h2","",g.title),el("p","",g.summary||"A new story awaiting its first chapter."),meta);
@@ -322,15 +332,77 @@ function renderHudMenus(main,g){
   },"primary"));
   main.append(details);
 }
-function renderGame(main){
-  var g=current();if(!g)return emptyGamePanel(main);
+// Dashboard navigation is UI-only. Game fields and the v1 save format stay unchanged.
+function gameTabs(g){
+  return [["overview","Overview"],["characters","Characters"],["world",g.id==="the-last-hearth"?"Inn":"World"],["finances",g.id==="the-last-hearth"?"Treasury":"Resources"],["inventory","Inventory"],["projects","Projects"],["journal","Journal"],["settings","Settings"]];
+}
+function showGameTab(tab){gameTab=tab;render();}
+function fieldInfo(key){
+  for(var i=0;i<fields.length;i++){
+    var field=fields[i][2].find(function(f){return f[0]===key;});
+    if(field)return field;
+  }
+  return [key,key,true];
+}
+function updateGameField(g,key,value){
+  g[key]=value;g.updatedAt=new Date().toISOString();persist();
+  var saved=document.getElementById("save-signal");
+  if(saved)saved.textContent="Saved in this browser";
+}
+function editPanelField(panel,g,key){
+  var f=fieldInfo(key),form=el("div","game-edit-form");
+  var input=el(f[2]?"textarea":"input","field"+(f[2]?" long":""));
+  if(!f[2])input.type="text";
+  input.value=g[key]||"";input.id="edit-"+key;
+  var label=el("label","label",f[1]);label.htmlFor=input.id;
   var actions=el("div","actions");
-  append(actions,button("Generate Continuation",function(){go("prompt");},"primary"),
-    button("Save Point",snapshotCurrent));
-  heading(main,"ACTIVE SAVE",g.title,"Edit the current story facts here. Changes save locally while you type.",actions);
-  summaryCard(main,g);
-  var note=el("p","small","Changes autosave in this browser. The roleplay itself does not automatically update these fields yet.");
+  actions.style.marginTop="9px";
+  append(actions,button("Save changes",function(){updateGameField(g,key,input.value);render();},"primary"),
+    button("Cancel",function(){form.remove();var toggle=panel.querySelector(".game-edit");if(toggle){toggle.disabled=false;toggle.focus();}}));
+  append(form,label,input,actions);panel.append(form);input.focus();
+}
+function readingPanel(parent,g,key,title,draw){
+  var panel=el("section","panel"),head=el("div","game-panel-head");
+  var edit=button("✎ Edit",function(){edit.disabled=true;editPanelField(panel,g,key);},"game-edit");
+  edit.setAttribute("aria-label","Edit "+title);
+  append(head,el("h2","",title),edit);panel.append(head);
+  var value=String(g[key]||"").trim();
+  if(value){if(draw)draw(panel,value);else panel.append(el("p","game-reading",value));}
+  else panel.append(el("p","small","Nothing recorded yet."));
+  parent.append(panel);return panel;
+}
+// Split only clearly delimited name/label entries, preserving every character of the saved notes.
+function noteCards(panel,value){
+  var parts=value.split(/\n+|(?<=[.!?])\s+(?=[^\s:][^:\n.!?]{0,45}:)/).filter(function(x){return x.trim();});
+  var list=el("div","game-notes game-note-grid");
+  parts.forEach(function(part){
+    var p=part.trim(),i=p.indexOf(":"),card=el("article","game-note");
+    if(i>0&&i<=46&&p.slice(0,i).indexOf(".")===-1){
+      append(card,el("h3","",p.slice(0,i)),el("p","",p.slice(i+1).trim()));
+    }else card.append(el("p","",p));
+    list.append(card);
+  });
+  panel.append(list);
+}
+function renderOverview(main,g){
+  readingPanel(main,g,"quickStats","At a glance",function(panel){
+    var stats=el("div","stats");
+    statPairs(g).forEach(function(pair){var box=el("div","stat");append(box,el("b","",pair[1]||"—"),el("small","",pair[0]||"Stat"));stats.append(box);});
+    stats.style.marginTop="12px";panel.append(stats);
+  });
+  readingPanel(main,g,"scene","Current scene");
+  readingPanel(main,g,"quests","Current priorities");
+  var recent=el("section","panel"),head=el("div","game-panel-head");
+  append(head,el("h2","","Recent journal"),button("View journal",function(){showGameTab("journal");},"slim"));recent.append(head);
+  var entries=el("div","game-journal-preview");
+  (g.events||[]).slice(-3).reverse().forEach(function(event){var row=el("div","entry");append(row,el("small","",event.at||"Undated"),el("p","",event.text||""));entries.append(row);});
+  if(!(g.events||[]).length)entries.append(el("p","small","No events recorded yet."));
+  recent.append(entries);main.append(recent);
+}
+function renderGameSettings(main,g){
+  var note=el("p","small","Changes are saved in this browser. Cloud synchronization is not connected yet.");
   main.append(note);
+  var editor=el("div","game-settings-fields");
   fields.forEach(function(section,index){
     var wrap=el("details","editor");if(index===0)wrap.open=true;
     wrap.append(el("summary","",section[1]));
@@ -339,20 +411,45 @@ function renderGame(main){
       var input=el(field[2]?"textarea":"input","field"+(field[2]?" long":""));
       if(!field[2])input.type="text";
       input.id="fld-"+field[0];input.value=g[field[0]]||"";
-      input.addEventListener("input",function(){
-        g[field[0]]=input.value;
-        g.updatedAt=new Date().toISOString();
-        persist();
-        var saved=document.getElementById("save-signal");
-        if(saved)saved.textContent="Saved in this browser";
-      });
+      input.addEventListener("input",function(){updateGameField(g,field[0],input.value);});
       append(wrap,label,input);
     });
-    main.append(wrap);
+    editor.append(wrap);
   });
+  main.append(editor);
   var saved=el("div","status","Saved in this browser");saved.id="save-signal";main.append(saved);
   renderHudMenus(main,g);
-  renderJournal(main,g);
+  var tools=el("section","panel"),actions=el("div","actions");
+  append(actions,button("Export game",function(){downloadJSON({schema:1,game:g},g.id+"-save.json");}),
+    button("Save point",snapshotCurrent),button("Manage backups",function(){go("backups");}),
+    button("Delete game",function(){removeGameById(g.id);},"warn"));
+  append(tools,el("h2","","Save management"),actions);main.append(tools);
+}
+function renderGame(main){
+  var g=current();if(!g)return emptyGamePanel(main);
+  var back=el("a","game-back","‹ Back to Library");back.href="?";
+  back.onclick=function(event){if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;event.preventDefault();go("library");};
+  main.append(back);
+  var header=el("section","panel game-head"),identity=el("div"),actions=el("div","game-head-actions");
+  append(identity,el("div","eyebrow","GAME DASHBOARD"),el("h1","",g.title),el("p","small",g.summary||"A new adventure"),el("div","checkpoint",g.checkpoint||"New adventure"));
+  append(actions,button("Continue",function(){go("prompt");},"primary"),button("Save point",snapshotCurrent,"slim"));
+  append(header,gameArtwork(g),identity,actions);main.append(header);
+  var tabs=gameTabs(g);if(!tabs.some(function(t){return t[0]===gameTab;}))gameTab="overview";
+  var nav=el("nav","game-tabs");nav.setAttribute("aria-label","Game sections");
+  tabs.forEach(function(t){var b=el("button","",t[1]);b.type="button";b.setAttribute("aria-current",t[0]===gameTab?"page":"false");b.onclick=function(){showGameTab(t[0]);};nav.append(b);});
+  main.append(nav);
+  var body=el("section","game-body");body.setAttribute("aria-label",tabs.find(function(t){return t[0]===gameTab;})[1]);
+  switch(gameTab){
+    case "overview":renderOverview(body,g);break;
+    case "characters":readingPanel(body,g,"protagonist","Player character");readingPanel(body,g,"cast","Characters & relationships",noteCards);break;
+    case "world":readingPanel(body,g,"world",g.id==="the-last-hearth"?"The inn & surroundings":"World & canon",noteCards);break;
+    case "finances":readingPanel(body,g,"finances",g.id==="the-last-hearth"?"Treasury & commitments":"Resources & commitments");break;
+    case "inventory":readingPanel(body,g,"inventory","Inventory & resources");break;
+    case "projects":readingPanel(body,g,"quests","Projects & quests");break;
+    case "journal":renderJournal(body,g);break;
+    case "settings":renderGameSettings(body,g);break;
+  }
+  main.append(body);
 }
 function emptyGamePanel(main){
   heading(main,"NO SAVE SELECTED","No active game yet","Choose a game from your library to begin.");
@@ -463,7 +560,7 @@ function createGame(){
   var name=prompt("Name of your new game:","New Adventure");
   if(name===null)return;
   name=name.trim()||"New Adventure";
-  var g=normalizeHudGame(emptyGame(name));db.games.push(g);active=g.id;persist();view="game";render();
+  var g=normalizeHudGame(emptyGame(name));db.games.push(g);active=g.id;gameTab="overview";persist();view="game";render();
 }
 function removeGameById(gameId){
   var index=db.games.findIndex(function(g){return g.id===gameId;});
@@ -494,7 +591,7 @@ function restoreSnapshot(item){
   var index=db.games.findIndex(function(g){return g.id===item.gameId;});
   if(index===-1){db.games.push(JSON.parse(JSON.stringify(item.game)));}
   else db.games[index]=JSON.parse(JSON.stringify(item.game));
-  active=item.gameId;persist();view="game";render();
+  active=item.gameId;gameTab="overview";persist();view="game";render();
 }
 function importBackup(file){
   if(!file)return;
@@ -516,7 +613,7 @@ function importBackup(file){
       if(exists!==-1&& !confirm("Overwrite existing save for "+game.title+"?"))return;
       normalizeHudGame(game);
       if(exists!==-1)db.games[exists]=game;else db.games.push(game);
-      active=game.id;persist();view="game";render();return;
+      active=game.id;gameTab="overview";persist();view="game";render();return;
     }
     showNotice("This file is not a supported Mini Library backup.");
   };
@@ -582,7 +679,7 @@ if(!compact&&params.has("action")){
   if(intent==="new")createGame();
   else if(intent==="edit"){
     if(target&&db.games.some(function(g){return g.id===target;})){
-      selectGame(target,"game");
+      active=target;gameTab="settings";persist();view="game";render();
     }else showNotice("That game isn't available in this browser's library.");
   }else if(intent==="remove"){
     if(target&&db.games.some(function(g){return g.id===target;})){
