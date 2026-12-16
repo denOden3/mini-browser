@@ -33,6 +33,10 @@ body.compact{background:#f6f3ec}body.compact .compact-shell{max-width:780px;marg
 
 /* NPC profile cards and individual character editor */
 .npc-card{display:flex;flex-direction:column;gap:8px}.npc-card .game-panel-head{align-items:flex-start;flex-wrap:nowrap}.npc-card h3{margin:0;overflow-wrap:anywhere}.npc-card .npc-edit{min-width:30px;min-height:30px;padding:4px 7px;flex:none;font-size:15px}.npc-card .npc-role{color:var(--ink);font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.npc-profile .npc-status{font-size:11px;color:#896b42}.npc-card .npc-open{margin-top:auto;align-self:flex-start}.npc-profile{margin-top:14px;padding:15px;border:1px solid #c9d5ca;border-radius:12px;background:#f7faf5}.npc-profile h3{font-family:Georgia,serif;font-size:20px}.npc-profile .two{gap:12px}.npc-profile .field.long{min-height:84px}.npc-profile .label small{font-weight:400;color:var(--muted)}.npc-profile .profile-field{margin:0 0 10px}.npc-profile .game-reading{margin:3px 0 0;font-size:13px}.npc-profile .actions{margin-top:12px}.npc-profile .npc-section{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:17px 0 2px}
+
+/* Per-game affiliation directory */
+.npc-filters{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}.npc-filters .btn{min-height:30px;padding:5px 11px;border-radius:999px;font-size:12px}.npc-filters .btn[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:#fff}.npc-directory-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.npc-aff-manager .field{margin:0}.npc-aff-row{display:flex;align-items:center;gap:8px;margin:9px 0}.npc-aff-row .field{flex:1;min-width:0}.npc-aff-checks{display:flex;flex-wrap:wrap;gap:7px;margin:5px 0 12px}.npc-aff-option{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--paper);font-size:12px;cursor:pointer}.npc-aff-option input{accent-color:var(--forest);margin:0}.npc-aff-option:has(input:checked){border-color:#8ca998;background:var(--sage)}.npc-profile .npc-profile-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.npc-profile{scroll-margin-top:14px}.npc-aff-row .btn{flex:none}
+@media(max-width:520px){.npc-aff-row{flex-wrap:wrap}.npc-aff-row .field{flex-basis:100%}.npc-profile .game-panel-head{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -170,6 +174,29 @@ function migrateNpcProfiles(g){
   });
   return g.npcProfiles;
 }
+// Affiliation records and membership IDs are game-local. Seed only once.
+function normalizeNpcAffiliations(g){
+  var profiles=migrateNpcProfiles(g);
+  if(!Array.isArray(g.npcAffiliations)){
+    g.npcAffiliations=g.id==="the-last-hearth"?[{id:"inn",name:"Inn"},{id:"brackenford",name:"Brackenford"}]:[];
+    if(g.id==="the-last-hearth"){
+      var seed={"Vhaeroth":["inn"],"Mara":["inn"],"Lottie":["inn"],"Finn":["inn"],"Nell":["inn","brackenford"],"Tobin":["brackenford"],"Elspeth":["brackenford"]};
+      profiles.forEach(function(p){
+        if(!Array.isArray(p.affiliationIds))p.affiliationIds=Object.prototype.hasOwnProperty.call(seed,p.name)?seed[p.name].slice():[];
+      });
+    }
+  }
+  var seen=new Set();
+  g.npcAffiliations=g.npcAffiliations.filter(function(a){
+    if(!a||typeof a.id!=="string"||!a.id||typeof a.name!=="string"||!a.name.trim()||seen.has(a.id))return false;
+    seen.add(a.id);return true;
+  });
+  profiles.forEach(function(p){p.affiliationIds=Array.from(new Set((Array.isArray(p.affiliationIds)?p.affiliationIds:[]).filter(function(i){return seen.has(i);})));});
+  return g.npcAffiliations;
+}
+function npcAffiliationNames(g,p){
+  return (g.npcAffiliations||[]).filter(function(a){return (p.affiliationIds||[]).includes(a.id);}).map(function(a){return a.name;});
+}
 function syncNpcCast(g){
   g.cast=migrateNpcProfiles(g).map(function(p){
     var name=String(p.name||"").trim(),description=String(p.description||"").trim();
@@ -182,12 +209,13 @@ function npcPrompt(g){
   return profiles.map(function(p){
     var lines=[(p.name||"Unnamed character")+" — "+(p.status==="approved"?"approved characterization":"draft characterization; known facts remain canon")];
     NPC_FIELDS.slice(1).forEach(function(f){var v=String(p[f[0]]||"").trim();if(v)lines.push(f[1]+": "+v);});
+    var affiliations=npcAffiliationNames(g,p);if(affiliations.length)lines.push("Affiliations: "+affiliations.join(", "));
     return lines.join("\n");
   }).join("\n\n");
 }
 
 function normalizeHudGame(g){
-  migrateNpcProfiles(g);
+  normalizeNpcAffiliations(g);
   if(!Array.isArray(g.hudMenus))g.hudMenus=defaultHudMenus(g);
   if(!g.hudCompactMenuId)g.hudCompactMenuId=g.hudMenus[0]?.id||"overview";
   return g;
@@ -209,6 +237,7 @@ var db=load();
 var NAV_KEY="mini-library-navigation-v1";
 var view="library", active=db.active||db.games[0]?.id||null;
 var gameTab="overview";
+var npcFilters=Object.create(null);
 var params=new URLSearchParams(location.search);
 var compact=params.get("view")==="compact";
 var validPages=["library","game","prompt","backups"];
@@ -488,26 +517,78 @@ function noteCards(panel,value){
 
 // Individual NPC profile form. Unsaved changes never alter the stored game.
 function renderNpcProfiles(parent,g){
-  var profiles=migrateNpcProfiles(g),panel=el("section","panel"),head=el("div","game-panel-head"),detail=el("div"),list=el("div","game-notes game-note-grid");
-  append(head,el("h2","","Characters & relationships"),button("＋ Add NPC",function(){openProfile(null,true);},"slim"));
-  panel.append(head);
-  profiles.forEach(function(p){
-    var card=el("article","game-note npc-card"),top=el("div","game-panel-head");
-    var title=el("h3","",p.name||"Unnamed note"),edit=button("✎",function(){openProfile(p,true);},"npc-edit");
-    edit.setAttribute("aria-label","Edit "+(p.name||"character note"));edit.title="Edit character";
-    append(top,title,edit);card.append(top);
-    if(p.role)card.append(el("div","npc-role",p.role));
-    card.append(button("View profile",function(){openProfile(p,false);},"slim ghost npc-open"));
-    list.append(card);
-  });
-  if(!profiles.length)list.append(el("p","small","No NPCs yet. Add your first character."));
-  append(panel,list,detail);parent.append(panel);
+  var affiliations=normalizeNpcAffiliations(g),profiles=migrateNpcProfiles(g),panel=el("section","panel"),head=el("div","game-panel-head"),detail=el("div"),list=el("div","game-notes game-note-grid"),filters=el("div","npc-filters"),headActions=el("div","npc-directory-actions");
+  append(headActions,button("✎ Affiliations",openAffiliations,"slim"),button("＋ Add NPC",function(){openProfile(null,true);},"slim"));
+  append(head,el("h2","","Characters & relationships"),headActions);
+  filters.setAttribute("aria-label","Filter characters by affiliation");
+  // The detail comes before the list: opening it moves every card below it.
+  append(panel,head,filters,detail,list);parent.append(panel);drawDirectory();
+  function saveDirectory(){g.updatedAt=new Date().toISOString();persist();}
+  function selectedFilter(){
+    var selected=npcFilters[g.id];
+    return affiliations.some(function(a){return a.id===selected;})?selected:null;
+  }
+  function drawDirectory(){
+    var selected=selectedFilter();filters.replaceChildren();list.replaceChildren();
+    function chip(label,key){
+      var b=button(label,function(){
+        npcFilters[g.id]=key;detail.replaceChildren();drawDirectory();
+      },"slim");
+      b.setAttribute("aria-pressed",String(selected===key));filters.append(b);
+    }
+    chip("All",null);
+    affiliations.forEach(function(a){chip(a.name,a.id);});
+    var visible=profiles.filter(function(p){return !selected||(p.affiliationIds||[]).includes(selected);});
+    visible.forEach(function(p){
+      var card=el("article","game-note npc-card"),top=el("div","game-panel-head");
+      var title=el("h3","",p.name||"Unnamed note"),edit=button("✎",function(){openProfile(p,true);},"npc-edit");
+      edit.setAttribute("aria-label","Edit "+(p.name||"character note"));edit.title="Edit character";
+      append(top,title,edit);card.append(top);
+      if(p.role)card.append(el("div","npc-role",p.role));
+      card.append(button("View profile",function(){openProfile(p,false);},"slim ghost npc-open"));
+      list.append(card);
+    });
+    if(!visible.length)list.append(el("p","small",selected?"No characters in this affiliation yet.": "No NPCs yet. Add your first character."));
+  }
+  function openAffiliations(){
+    detail.replaceChildren();
+    var box=el("section","npc-profile npc-aff-manager"),bar=el("div","game-panel-head");
+    append(bar,el("h3","","Manage affiliations"),button("Close",function(){detail.replaceChildren();},"slim"));box.append(bar);
+    var error=el("p","small","");
+    function available(name,except){
+      return name&&!affiliations.some(function(a){return a.id!==except&&a.name.trim().toLowerCase()===name.toLowerCase();});
+    }
+    function refreshManager(){saveDirectory();drawDirectory();openAffiliations();}
+    affiliations.forEach(function(a){
+      var row=el("div","npc-aff-row"),input=el("input","field");input.type="text";input.value=a.name;input.setAttribute("aria-label","Affiliation name: "+a.name);
+      append(row,input,button("Save name",function(){
+        var name=input.value.trim();if(!available(name,a.id)){error.textContent="Enter a unique, nonempty affiliation name.";input.focus();return;}
+        a.name=name;refreshManager();
+      },"slim"),button("Remove",function(){
+        if(!confirm("Remove affiliation "+a.name+"? NPC profiles will be kept."))return;
+        var ix=affiliations.indexOf(a);if(ix>=0)affiliations.splice(ix,1);
+        profiles.forEach(function(p){p.affiliationIds=(p.affiliationIds||[]).filter(function(key){return key!==a.id;});});
+        if(npcFilters[g.id]===a.id)npcFilters[g.id]=null;
+        refreshManager();
+      },"slim warn"));box.append(row);
+    });
+    var add=el("div","npc-aff-row"),name=el("input","field");name.type="text";name.placeholder="e.g. Village, Sect, Guild";name.setAttribute("aria-label","New affiliation name");
+    function addAffiliation(){
+      var value=name.value.trim();if(!available(value,null)){error.textContent="Enter a unique, nonempty affiliation name.";name.focus();return;}
+      affiliations.push({id:id(),name:value});refreshManager();
+    }
+    name.addEventListener("keydown",function(event){if(event.key==="Enter"){event.preventDefault();addAffiliation();}});
+    append(add,name,button("＋ Add affiliation",addAffiliation,"primary slim"));append(box,add,error);
+    detail.append(box);if(typeof box.scrollIntoView==="function")box.scrollIntoView({behavior:"smooth",block:"start"});
+  }
   function openProfile(existing,editing){
-    var p=existing||{id:id(),status:"draft",name:"",description:""};
+    var p=existing||{id:id(),status:"draft",name:"",description:"",affiliationIds:[]};
     detail.replaceChildren();
     var box=el("section","npc-profile"),bar=el("div","game-panel-head");
-    append(bar,el("h3","",editing?(existing?"Edit "+(p.name||"character"):"New NPC"):(p.name||"Character profile")),
-      button("Close",function(){detail.replaceChildren();},"slim"));
+    var topActions=el("div","npc-profile-actions");
+    if(!editing)topActions.append(button("✎ Edit profile",function(){openProfile(p,true);},"primary slim"));
+    topActions.append(button("Close",function(){detail.replaceChildren();},"slim"));
+    append(bar,el("h3","",editing?(existing?"Edit "+(p.name||"character"):"New NPC"):(p.name||"Character profile")),topActions);
     box.append(bar);detail.append(box);
     if(!editing){
       box.append(el("p","npc-status",p.status==="approved"?"Approved characterization":"Draft characterization — suggestions, not established events"));
@@ -515,13 +596,25 @@ function renderNpcProfiles(parent,g){
         if(!String(p[f[0]]||"").trim())return;
         var row=el("div","profile-field");append(row,el("h4","label",f[1]),el("p","game-reading",p[f[0]]));box.append(row);
       });
-      box.append(button("✎ Edit profile",function(){openProfile(p,true);},"primary"));
+      var names=npcAffiliationNames(g,p);
+      if(names.length){var aff=el("div","profile-field");append(aff,el("h4","label","Affiliations"),el("p","game-reading",names.join(" · ")));box.append(aff);}
     }else{
       box.append(el("p","small","Keep established facts in Known facts. Other fields guide the narrator and can remain drafts until you approve them."));
-      var form=el("div","npc-form"),inputs={};
+      var form=el("div","npc-form"),inputs={},affChecks=[];
       NPC_FIELDS.forEach(function(f,i){
         if(i===0)form.append(el("div","npc-section","Identity & canon"));
-        if(i===3)form.append(el("div","npc-section","Character depth"));
+        if(i===3){
+          form.append(el("h4","label","Affiliations"));
+          var choices=el("div","npc-aff-checks");
+          g.npcAffiliations.forEach(function(a){
+            var label=el("label","npc-aff-option"),check=el("input");
+            check.type="checkbox";check.value=a.id;check.checked=(p.affiliationIds||[]).includes(a.id);
+            affChecks.push(check);append(label,check,el("span","",a.name));choices.append(label);
+          });
+          if(!g.npcAffiliations.length)choices.append(el("span","small","No affiliations yet. Add one using Affiliations above the directory."));
+          form.append(choices);
+          form.append(el("div","npc-section","Character depth"));
+        }
         if(i===7)form.append(el("div","npc-section","Behavior & voice"));
         var row=el("div","profile-field"),label=el("label","label",f[1]),input=el(f[3]?"textarea":"input","field"+(f[3]?" long":""));
         if(!f[3])input.type="text";
@@ -537,17 +630,19 @@ function renderNpcProfiles(parent,g){
         NPC_FIELDS.forEach(function(f){next[f[0]]=inputs[f[0]].value.trim();});
         if(!next.name){inputs.name.focus();return;}
         next.status=status.value==="approved"?"approved":"draft";
+        next.affiliationIds=affChecks.filter(function(c){return c.checked;}).map(function(c){return c.value;});
         var ix=profiles.findIndex(function(x){return x.id===next.id;});
         if(ix>=0)profiles[ix]=next;else profiles.push(next);
-        syncNpcCast(g);g.updatedAt=new Date().toISOString();persist();render();
+        syncNpcCast(g);saveDirectory();drawDirectory();openProfile(next,false);
       },"primary"),button("Cancel",function(){detail.replaceChildren();}));
       if(existing)actions.append(button("Remove NPC",function(){
         if(!confirm("Remove "+(p.name||"this NPC")+" from this game's character profiles?"))return;
-        g.npcProfiles=profiles.filter(function(x){return x.id!==p.id;});syncNpcCast(g);g.updatedAt=new Date().toISOString();persist();render();
+        var ix=profiles.findIndex(function(x){return x.id===p.id;});if(ix>=0)profiles.splice(ix,1);
+        syncNpcCast(g);saveDirectory();detail.replaceChildren();drawDirectory();
       },"warn"));
       box.append(actions);
     }
-    if(typeof box.scrollIntoView==="function")box.scrollIntoView({behavior:"smooth",block:"nearest"});
+    if(typeof box.scrollIntoView==="function")box.scrollIntoView({behavior:"smooth",block:"start"});
   }
 }
 
