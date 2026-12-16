@@ -30,6 +30,9 @@ body.compact{background:#f6f3ec}body.compact .compact-shell{max-width:780px;marg
 .game-head{display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:18px;align-items:center;padding:18px;margin:12px 0 12px}.game-head .gameart{width:100px}.game-head h1{font-family:Georgia,serif;font-size:clamp(24px,4vw,36px);line-height:1.16;margin:4px 0 5px;overflow-wrap:anywhere}.game-head p{margin:0 0 7px;overflow-wrap:anywhere}.game-head .checkpoint{font-weight:650;overflow-wrap:anywhere}.game-head-actions{display:flex;flex-direction:column;gap:7px;align-items:stretch}.game-back{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:12px;text-decoration:none;font-weight:650}.game-back:hover{text-decoration:underline}
 .game-tabs{display:flex;overflow-x:auto;gap:5px;margin:0 0 16px;padding:0 0 4px;border-bottom:1px solid var(--border);scrollbar-width:thin}.game-tabs button{white-space:nowrap;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:7px 7px 0 0;padding:12px 13px;color:var(--muted);font-size:13px;font-weight:650}.game-tabs button[aria-current=page]{background:var(--sage);color:var(--forest);border-bottom-color:var(--forest)}.game-tabs button:hover{background:var(--sage)}.game-body{min-width:0}.game-body .panel{margin-bottom:12px}.game-body .stats{margin:0;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}.game-body .stat b{font-size:22px;white-space:normal;overflow-wrap:anywhere}.game-body .stat small{font-size:11px}.game-reading{white-space:pre-wrap;line-height:1.7;font-size:14px;overflow-wrap:anywhere;margin:8px 0 0}.game-panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.game-panel-head h2{margin:0}.game-edit{font-size:12px;padding:6px 10px;min-height:32px}.game-edit-form{margin-top:12px}.game-edit-form .field.long{min-height:170px}.game-notes{display:grid;gap:9px;margin-top:12px}.game-note{padding:12px;border:1px solid var(--border);border-radius:9px;background:#fff;min-width:0}.game-note h3{font-size:14px;margin:0 0 4px}.game-note p{margin:0;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.game-note-grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.game-journal-preview{display:grid;gap:8px;margin-top:12px}.game-body .status{margin:5px 0 12px}.game-settings-fields{margin-bottom:16px}.game-body .empty{margin:8px 0 0}
 @media(max-width:650px){.game-head{grid-template-columns:76px minmax(0,1fr);gap:12px;padding:13px}.game-head .gameart{width:76px}.game-head-actions{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.game-head-actions .btn{flex:1}.game-tabs button{padding:10px 11px}.game-body .stat b{font-size:18px}.game-note-grid{grid-template-columns:1fr}.game-reading{font-size:13px}}
+
+/* NPC profile cards and individual character editor */
+.npc-card{display:flex;flex-direction:column;gap:8px}.npc-card .game-panel-head{align-items:flex-start;flex-wrap:nowrap}.npc-card h3{margin:0;overflow-wrap:anywhere}.npc-card .npc-edit{min-width:30px;min-height:30px;padding:4px 7px;flex:none;font-size:15px}.npc-card .npc-role{color:var(--muted);font-size:11px;line-height:1.45}.npc-card .npc-status{font-size:10px;color:#896b42}.npc-card .npc-open{margin-top:auto;align-self:flex-start}.npc-profile{margin-top:14px;padding:15px;border:1px solid #c9d5ca;border-radius:12px;background:#f7faf5}.npc-profile h3{font-family:Georgia,serif;font-size:20px}.npc-profile .two{gap:12px}.npc-profile .field.long{min-height:84px}.npc-profile .label small{font-weight:400;color:var(--muted)}.npc-profile .profile-field{margin:0 0 10px}.npc-profile .game-reading{margin:3px 0 0;font-size:13px}.npc-profile .actions{margin-top:12px}.npc-profile .npc-section{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:17px 0 2px}
 </style>
 </head>
 <body>
@@ -117,7 +120,74 @@ function defaultHudMenus(g){
       {id:"w-events",type:"events",source:"events",title:"Recent events"}]}
   ];
 }
+
+// The cast string is a compatibility summary for the existing HUD. Profiles are
+// authoritative once migrated. All IDs and fields are scoped to this game.
+var NPC_FIELDS=[
+  ["name","Name","",false],
+  ["role","Role / relationship","Occupation, affiliation, connection to the player",false],
+  ["description","Known facts & description","Established story facts, appearance, history and current circumstances",true],
+  ["personality","Personality","Temperament, habits, strengths and contradictions",true],
+  ["desire","Desire","What do they want, deep down?",true],
+  ["motivation","Motivation","Why do they want it? What drives their choices?",true],
+  ["goal","Current goal","What are they trying to accomplish right now?",true],
+  ["flaws","Fears & flaws","What makes them vulnerable or leads to mistakes?",true],
+  ["boundaries","Values & boundaries","What would they refuse to do? What can change their mind?",true],
+  ["reactions","Behavior & reactions","How they respond to affection, trust, conflict, pressure or betrayal",true],
+  ["voice","Speech & mannerisms","How they speak and act; avoid making everyone sound alike",true],
+  ["notes","Additional notes","Unresolved questions or other roleplaying guidance",true]
+];
+function npcDraft(name){
+  // Proposed characterization, not additional historical facts.
+  var drafts={
+    "Vhaeroth":["Husband; ancient black dragon","Affectionate, protective, confident; playful with Axel.","A happy shared home and a thriving Axel.","Love and attachment rather than profit.","Support Axel's inn without taking over.","May underestimate ordinary financial constraints.","Respect the separation of his hoard and inn funds; let Axel make his own decisions.","Warm with Axel; offer practical help, take threats seriously without automatically solving every problem.","Intimate, dry humor; confident but not constantly teasing."],
+    "Mara":["Cook and kitchen manager; Lottie's mother","Practical, caring, organized, candid.","A secure livelihood and a comfortable home for Lottie.","Responsibility for her child and pride in her work.","Keep the kitchen running and payroll predictable.","May take on too much rather than ask for help.","Food safety and Lottie's wellbeing matter; fair wages.","Appreciates reliability; challenges plans that strain supplies or staff.","Direct, domestic warmth; practical questions."],
+    "Lottie":["Mara's daughter","Curious, enthusiastic, easily delighted.","Enjoy safe adventures and watch the garden grow.","Wonder and affection for the people around her.","Look after the strawberries with appropriate adult help.","Impatient with waiting; limited understanding of adult finances.","Age-appropriate behavior; adults remain responsible for safety.","Excited by praise and discovery; seeks reassurance when frightened.","Simple, lively questions and observations."],
+    "Nell":["Waitress and promoter","Energetic, sociable, resourceful.","Make the inn popular and earn a reliable income.","Enjoys connecting with people and seeing her efforts pay off.","Help establish the provision counter and attract customers.","Enthusiasm may outrun practical preparation.","Do not promise goods or discounts without approval.","Welcomes encouragement; responds to setbacks by proposing alternatives.","Bright, conversational, occasionally fast-talking."],
+    "Finn":["Stablehand","Steady, observant, hands-on.","Be trusted with the stable and earn a dependable living.","Pride in useful work and care of animals.","Keep the stalls and travelers' mounts in good order.","May be hesitant to speak up outside his expertise.","Animal welfare and safe handling.","Responds well to clear instructions; raises practical concerns when necessary.","Plainspoken and concise."],
+    "Mistress Edith":["Prospective bookkeeper; not yet hired","Methodical, discerning, professional.","Work with an orderly business that values accurate accounts.","Professional pride and fair compensation.","Consider employment only when the shop opens.","May be impatient with vague bookkeeping.","Do not treat reserved money as spent or accept unclear accounts.","Respects precision; asks for receipts and clarification.","Measured, precise, politely firm."],
+    "Tobin":["Carpenter","Inventive, practical, economical with materials.","Produce sturdy work and maintain a sustainable trade.","Craftsmanship and a fair return for his labor.","Clarify requirements and costs for the shelves, counter and bedframes.","May prioritize workable construction over decorative ambitions.","No invented quotes, deliveries or unpaid labor commitments.","Offers salvage or simpler alternatives; explains tradeoffs.","Matter-of-fact, explains things in terms of materials and work."],
+    "Osric":["Mason","Patient, practical, attentive to structure.","Build durable, useful stonework.","Reputation for dependable craftsmanship.","Discuss drainage stones when approached.","May resist shortcuts that threaten durability.","No unsafe structural compromises.","Responds to specific measurements and realistic requests.","Unhurried, concrete explanations."],
+    "Garrick":["Blacksmith","Pragmatic, resourceful, commercially minded.","Earn fair compensation for skilled metalwork.","Pride in his forge and sensible trade.","Honor agreed barter and assess any new fittings.","May be blunt when a request lacks specifications.","Existing credits and settled barter must be respected; quote new work before committing.","Open to barter when it makes sense; asks to inspect unfamiliar fittings.","Direct, technical, economical with words."],
+    "Bromli":["Dwarf furniture dealer","Businesslike, shrewd, appreciates a fair bargain.","Maintain reliable trade relationships.","Profit balanced with reputation and good exchanges.","Continue trading without reopening settled obligations.","May bargain firmly over value.","Previously settled six-meal barter remains settled.","Respects a deal kept; negotiates new terms separately.","Friendly but commercially precise."],
+    "Elspeth":["Brackenford headwoman","Community-minded, responsible, observant.","Keep Brackenford safe and prosperous.","Duty to the village and its residents.","Evaluate developments around the inn as they become relevant.","May be cautious of unfamiliar plans.","Village welfare comes before personal favors.","Welcomes useful cooperation; asks questions about risks and benefits.","Measured and courteous, with an authoritative tone."]
+  };
+  var a=Object.prototype.hasOwnProperty.call(drafts,name)?drafts[name]:null;
+  if(!a)return {};
+  var keys=["role","personality","desire","motivation","goal","flaws","boundaries","reactions","voice"],o={};
+  keys.forEach(function(k,i){o[k]=a[i];});return o;
+}
+function migrateNpcProfiles(g){
+  if(Array.isArray(g.npcProfiles))return g.npcProfiles;
+  var raw=String(g.cast||"");
+  var parts=raw.split(/\n+|(?<=[.!?])\s+(?=[^\s:][^:\n.!?]{0,45}:)/).filter(function(x){return x.trim();});
+  g.npcProfiles=parts.map(function(part){
+    var p=part.trim(),i=p.indexOf(":"),named=i>0&&i<=46&&p.slice(0,i).indexOf(".")===-1;
+    var name=named?p.slice(0,i).trim():"";
+    var profile={id:id(),name:name,description:named?p.slice(i+1).trim():p,status:"draft"};
+    if(g.id==="the-last-hearth"&&name)Object.assign(profile,npcDraft(name));
+    return profile;
+  });
+  return g.npcProfiles;
+}
+function syncNpcCast(g){
+  g.cast=migrateNpcProfiles(g).map(function(p){
+    var name=String(p.name||"").trim(),description=String(p.description||"").trim();
+    return name?name+": "+description:description;
+  }).filter(Boolean).join("\n");
+}
+function npcPrompt(g){
+  var profiles=migrateNpcProfiles(g);
+  if(!profiles.length)return "";
+  return profiles.map(function(p){
+    var lines=[(p.name||"Unnamed character")+" — "+(p.status==="approved"?"approved characterization":"draft characterization; known facts remain canon")];
+    NPC_FIELDS.slice(1).forEach(function(f){var v=String(p[f[0]]||"").trim();if(v)lines.push(f[1]+": "+v);});
+    return lines.join("\n");
+  }).join("\n\n");
+}
+
 function normalizeHudGame(g){
+  migrateNpcProfiles(g);
   if(!Array.isArray(g.hudMenus))g.hudMenus=defaultHudMenus(g);
   if(!g.hudCompactMenuId)g.hudCompactMenuId=g.hudMenus[0]?.id||"overview";
   return g;
@@ -263,7 +333,7 @@ function summaryCard(main,g){
 }
 var fields=[
   ["identity","Identity & style",[["title","Game title",false],["icon","Game icon (emoji)",false],["coverUrl","Cover image URL (optional HTTPS image link)",false],["summary","One-line description",true],["checkpoint","Current day / checkpoint",false],["quickStats","Compact tracker stats: label|value, one per line",true]]],
-  ["canon","Characters & game rules",[["protagonist","Player character",true],["rules","Narration rules and boundaries",true],["world","World and permanent canon",true],["cast","Important NPCs and relationships",true]]],
+  ["canon","Characters & game rules",[["protagonist","Player character",true],["rules","Narration rules and boundaries",true],["world","World and permanent canon",true],["cast","Important NPCs and relationships (managed in Characters)",true]]],
   ["state","Current state",[["scene","Where the story is paused",true],["inventory","Inventory & known resources",true],["finances","Treasury, commitments, and debts",true],["quests","Projects, quests, and priorities",true]]]
 ];
 function renderHudMenus(main,g){
@@ -384,6 +454,75 @@ function noteCards(panel,value){
   });
   panel.append(list);
 }
+
+// Individual NPC profile form. Unsaved changes never alter the stored game.
+function renderNpcProfiles(parent,g){
+  var profiles=migrateNpcProfiles(g),panel=el("section","panel"),head=el("div","game-panel-head"),detail=el("div"),list=el("div","game-notes game-note-grid");
+  append(head,el("h2","","Characters & relationships"),button("＋ Add NPC",function(){openProfile(null,true);},"slim"));
+  panel.append(head);
+  panel.append(el("p","small","Open a profile for more detail, or use its pencil to edit. Draft characterization is suggested roleplaying guidance, not confirmed canon."));
+  profiles.forEach(function(p){
+    var card=el("article","game-note npc-card"),top=el("div","game-panel-head");
+    var title=el("h3","",p.name||"Unnamed note"),edit=button("✎",function(){openProfile(p,true);},"npc-edit");
+    edit.setAttribute("aria-label","Edit "+(p.name||"character note"));edit.title="Edit character";
+    append(top,title,edit);card.append(top);
+    if(p.role)card.append(el("div","npc-role",p.role));
+    card.append(el("p","",p.description||"No known facts recorded."));
+    card.append(el("div","npc-status",p.status==="approved"?"Approved characterization":"Draft characterization"));
+    card.append(button("View profile",function(){openProfile(p,false);},"slim ghost npc-open"));
+    list.append(card);
+  });
+  if(!profiles.length)list.append(el("p","small","No NPCs yet. Add your first character."));
+  append(panel,list,detail);parent.append(panel);
+  function openProfile(existing,editing){
+    var p=existing||{id:id(),status:"draft",name:"",description:""};
+    detail.replaceChildren();
+    var box=el("section","npc-profile"),bar=el("div","game-panel-head");
+    append(bar,el("h3","",editing?(existing?"Edit "+(p.name||"character"):"New NPC"):(p.name||"Character profile")),
+      button("Close",function(){detail.replaceChildren();},"slim"));
+    box.append(bar);detail.append(box);
+    if(!editing){
+      box.append(el("p","npc-status",p.status==="approved"?"Approved characterization":"Draft characterization — suggestions, not established events"));
+      NPC_FIELDS.slice(1).forEach(function(f){
+        if(!String(p[f[0]]||"").trim())return;
+        var row=el("div","profile-field");append(row,el("h4","label",f[1]),el("p","game-reading",p[f[0]]));box.append(row);
+      });
+      box.append(button("✎ Edit profile",function(){openProfile(p,true);},"primary"));
+    }else{
+      box.append(el("p","small","Keep established facts in Known facts. Other fields guide the narrator and can remain drafts until you approve them."));
+      var form=el("div","npc-form"),inputs={};
+      NPC_FIELDS.forEach(function(f,i){
+        if(i===0)form.append(el("div","npc-section","Identity & canon"));
+        if(i===3)form.append(el("div","npc-section","Character depth"));
+        if(i===7)form.append(el("div","npc-section","Behavior & voice"));
+        var row=el("div","profile-field"),label=el("label","label",f[1]),input=el(f[3]?"textarea":"input","field"+(f[3]?" long":""));
+        if(!f[3])input.type="text";
+        input.id="npc-"+f[0];label.htmlFor=input.id;input.value=String(p[f[0]]||"");input.placeholder=f[2];inputs[f[0]]=input;
+        append(row,label,input);form.append(row);
+      });
+      var statusLabel=el("label","label","Characterization status"),status=el("select","field");status.id="npc-status";statusLabel.htmlFor=status.id;
+      [["draft","Draft — suggested characterization"],["approved","Approved — use as established characterization"]].forEach(function(x){var option=el("option","",x[1]);option.value=x[0];status.append(option);});
+      status.value=p.status==="approved"?"approved":"draft";append(form,statusLabel,status);box.append(form);
+      var actions=el("div","actions");
+      append(actions,button("Save profile",function(){
+        var next=Object.assign({},p);
+        NPC_FIELDS.forEach(function(f){next[f[0]]=inputs[f[0]].value.trim();});
+        if(!next.name){inputs.name.focus();return;}
+        next.status=status.value==="approved"?"approved":"draft";
+        var ix=profiles.findIndex(function(x){return x.id===next.id;});
+        if(ix>=0)profiles[ix]=next;else profiles.push(next);
+        syncNpcCast(g);g.updatedAt=new Date().toISOString();persist();render();
+      },"primary"),button("Cancel",function(){detail.replaceChildren();}));
+      if(existing)actions.append(button("Remove NPC",function(){
+        if(!confirm("Remove "+(p.name||"this NPC")+" from this game's character profiles?"))return;
+        g.npcProfiles=profiles.filter(function(x){return x.id!==p.id;});syncNpcCast(g);g.updatedAt=new Date().toISOString();persist();render();
+      },"warn"));
+      box.append(actions);
+    }
+    if(typeof box.scrollIntoView==="function")box.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+}
+
 function renderOverview(main,g){
   readingPanel(main,g,"quickStats","At a glance",function(panel){
     var stats=el("div","stats");
@@ -407,6 +546,10 @@ function renderGameSettings(main,g){
     var wrap=el("details","editor");if(index===0)wrap.open=true;
     wrap.append(el("summary","",section[1]));
     section[2].forEach(function(field){
+      if(field[0]==="cast"){
+        wrap.append(el("p","hint","NPC summaries are maintained by the individual character profiles."),button("Open character profiles",function(){showGameTab("characters");},"slim"));
+        return;
+      }
       var label=el("label","label",field[1]);label.htmlFor="fld-"+field[0];
       var input=el(field[2]?"textarea":"input","field"+(field[2]?" long":""));
       if(!field[2])input.type="text";
@@ -441,7 +584,7 @@ function renderGame(main){
   var body=el("section","game-body");body.setAttribute("aria-label",tabs.find(function(t){return t[0]===gameTab;})[1]);
   switch(gameTab){
     case "overview":renderOverview(body,g);break;
-    case "characters":readingPanel(body,g,"protagonist","Player character");readingPanel(body,g,"cast","Characters & relationships",noteCards);break;
+    case "characters":readingPanel(body,g,"protagonist","Player character");renderNpcProfiles(body,g);break;
     case "world":readingPanel(body,g,"world",g.id==="the-last-hearth"?"The inn & surroundings":"World & canon",noteCards);break;
     case "finances":readingPanel(body,g,"finances",g.id==="the-last-hearth"?"Treasury & commitments":"Resources & commitments");break;
     case "inventory":readingPanel(body,g,"inventory","Inventory & resources");break;
@@ -499,6 +642,10 @@ function composePrompt(g,extra){
     "",
     "NPCS & RELATIONSHIPS",
     g.cast||"Not recorded",
+    "",
+    "INDIVIDUAL NPC CHARACTERIZATION",
+    npcPrompt(g)||"No individual profiles recorded.",
+    "Use approved characterization as established guidance. Draft motivations and traits are provisional; never present them as confirmed history or reveal private motives as player knowledge. Known facts remain canon. Keep NPCs autonomous and consistent.",
     "",
     "CURRENT SCENE — RESUME HERE",
     g.scene||"Not recorded",
@@ -591,7 +738,7 @@ function restoreSnapshot(item){
   var index=db.games.findIndex(function(g){return g.id===item.gameId;});
   if(index===-1){db.games.push(JSON.parse(JSON.stringify(item.game)));}
   else db.games[index]=JSON.parse(JSON.stringify(item.game));
-  active=item.gameId;gameTab="overview";persist();view="game";render();
+  db.games=db.games.map(normalizeHudGame);active=item.gameId;gameTab="overview";persist();view="game";render();
 }
 function importBackup(file){
   if(!file)return;
@@ -605,7 +752,7 @@ function importBackup(file){
       db={schema:1,active:data.active||data.games[0]?.id||null,
         games:data.games.filter(function(g){return g&&typeof g.id==="string"&&typeof g.title==="string"&&Array.isArray(g.events||[]);}).slice(0,100),
         snapshots:Array.isArray(data.snapshots)?data.snapshots.slice(-20):[]};
-      active=db.active;persist();view="library";render();return;
+      db.games=db.games.map(normalizeHudGame);active=db.active;persist();view="library";render();return;
     }
     if(data&&data.game&&typeof data.game.title==="string"){
       var game=data.game;game.id=game.id||("import-"+Date.now());
