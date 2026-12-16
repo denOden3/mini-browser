@@ -32,7 +32,7 @@ body.compact{background:#f6f3ec}body.compact .compact-shell{max-width:780px;marg
 @media(max-width:650px){.game-head{grid-template-columns:76px minmax(0,1fr);gap:12px;padding:13px}.game-head .gameart{width:76px}.game-head-actions{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.game-head-actions .btn{flex:1}.game-tabs button{padding:10px 11px}.game-body .stat b{font-size:18px}.game-note-grid{grid-template-columns:1fr}.game-reading{font-size:13px}}
 
 /* NPC profile cards and individual character editor */
-.npc-card{display:flex;flex-direction:column;gap:8px}.npc-card .game-panel-head{align-items:flex-start;flex-wrap:nowrap}.npc-card h3{margin:0;overflow-wrap:anywhere}.npc-card .npc-edit{min-width:30px;min-height:30px;padding:4px 7px;flex:none;font-size:15px}.npc-card .npc-role{color:var(--muted);font-size:11px;line-height:1.45}.npc-card .npc-status{font-size:10px;color:#896b42}.npc-card .npc-open{margin-top:auto;align-self:flex-start}.npc-profile{margin-top:14px;padding:15px;border:1px solid #c9d5ca;border-radius:12px;background:#f7faf5}.npc-profile h3{font-family:Georgia,serif;font-size:20px}.npc-profile .two{gap:12px}.npc-profile .field.long{min-height:84px}.npc-profile .label small{font-weight:400;color:var(--muted)}.npc-profile .profile-field{margin:0 0 10px}.npc-profile .game-reading{margin:3px 0 0;font-size:13px}.npc-profile .actions{margin-top:12px}.npc-profile .npc-section{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:17px 0 2px}
+.npc-card{display:flex;flex-direction:column;gap:8px}.npc-card .game-panel-head{align-items:flex-start;flex-wrap:nowrap}.npc-card h3{margin:0;overflow-wrap:anywhere}.npc-card .npc-edit{min-width:30px;min-height:30px;padding:4px 7px;flex:none;font-size:15px}.npc-card .npc-role{color:var(--ink);font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.npc-profile .npc-status{font-size:11px;color:#896b42}.npc-card .npc-open{margin-top:auto;align-self:flex-start}.npc-profile{margin-top:14px;padding:15px;border:1px solid #c9d5ca;border-radius:12px;background:#f7faf5}.npc-profile h3{font-family:Georgia,serif;font-size:20px}.npc-profile .two{gap:12px}.npc-profile .field.long{min-height:84px}.npc-profile .label small{font-weight:400;color:var(--muted)}.npc-profile .profile-field{margin:0 0 10px}.npc-profile .game-reading{margin:3px 0 0;font-size:13px}.npc-profile .actions{margin-top:12px}.npc-profile .npc-section{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:17px 0 2px}
 </style>
 </head>
 <body>
@@ -125,8 +125,8 @@ function defaultHudMenus(g){
 // authoritative once migrated. All IDs and fields are scoped to this game.
 var NPC_FIELDS=[
   ["name","Name","",false],
-  ["role","Role / relationship","Occupation, affiliation, connection to the player",false],
-  ["description","Known facts & description","Established story facts, appearance, history and current circumstances",true],
+  ["role","Role / relationship","Short description shown on the card, e.g. Lottie’s mother who is the inn’s cook",false],
+  ["description","Known facts & description","Detailed profile only: established story facts, appearance, history and current circumstances",true],
   ["personality","Personality","Temperament, habits, strengths and contradictions",true],
   ["desire","Desire","What do they want, deep down?",true],
   ["motivation","Motivation","Why do they want it? What drives their choices?",true],
@@ -491,15 +491,12 @@ function renderNpcProfiles(parent,g){
   var profiles=migrateNpcProfiles(g),panel=el("section","panel"),head=el("div","game-panel-head"),detail=el("div"),list=el("div","game-notes game-note-grid");
   append(head,el("h2","","Characters & relationships"),button("＋ Add NPC",function(){openProfile(null,true);},"slim"));
   panel.append(head);
-  panel.append(el("p","small","Open a profile for more detail, or use its pencil to edit. Draft characterization is suggested roleplaying guidance, not confirmed canon."));
   profiles.forEach(function(p){
     var card=el("article","game-note npc-card"),top=el("div","game-panel-head");
     var title=el("h3","",p.name||"Unnamed note"),edit=button("✎",function(){openProfile(p,true);},"npc-edit");
     edit.setAttribute("aria-label","Edit "+(p.name||"character note"));edit.title="Edit character";
     append(top,title,edit);card.append(top);
     if(p.role)card.append(el("div","npc-role",p.role));
-    card.append(el("p","",p.description||"No known facts recorded."));
-    card.append(el("div","npc-status",p.status==="approved"?"Approved characterization":"Draft characterization"));
     card.append(button("View profile",function(){openProfile(p,false);},"slim ghost npc-open"));
     list.append(card);
   });
