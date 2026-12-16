@@ -206,13 +206,44 @@ function load(){
   return freshLibrary();
 }
 var db=load();
+var NAV_KEY="mini-library-navigation-v1";
 var view="library", active=db.active||db.games[0]?.id||null;
 var gameTab="overview";
 var params=new URLSearchParams(location.search);
-if(params.has("game")&&db.games.some(function(g){return g.id===params.get("game");})){
-  active=params.get("game");view="game";
-}
 var compact=params.get("view")==="compact";
+var validPages=["library","game","prompt","backups"];
+function hasGame(gameId){return db.games.some(function(g){return g.id===gameId;});}
+function readNavigation(){
+  try{
+    var n=JSON.parse(localStorage.getItem(NAV_KEY)||"null");
+    return n&&typeof n==="object"?n:null;
+  }catch(e){return null;}
+}
+var remembered=compact?null:readNavigation();
+if(!compact&&remembered&&validPages.indexOf(remembered.view)>=0){
+  if(hasGame(remembered.active))active=remembered.active;
+  if(remembered.active===active||remembered.view==="library"||remembered.view==="backups"){
+    view=remembered.view;
+    if(remembered.active===active&&typeof remembered.gameTab==="string")gameTab=remembered.gameTab;
+  }
+}
+// Explicit game links from the shelf or Monkey take precedence over remembered navigation.
+if(params.has("game")&&hasGame(params.get("game"))){
+  var targetGame=params.get("game");
+  if(targetGame!==active)gameTab="overview";
+  active=targetGame;
+  // A refresh of the same game link retains its last section; a new link opens the game.
+  if(!remembered||remembered.active!==targetGame||params.has("action"))view="game";
+  else if(view!=="game")view="game";
+}
+if(!hasGame(active)){
+  active=db.games[0]?.id||null;gameTab="overview";
+  if(view==="game"||view==="prompt")view="library";
+}
+function rememberNavigation(){
+  if(compact)return;
+  try{localStorage.setItem(NAV_KEY,JSON.stringify({view:view,active:active,gameTab:gameTab}));}catch(e){}
+}
 var app=document.getElementById("app");
 function current(){return db.games.find(function(g){return g.id===active;})||db.games[0]||null;}
 function persist(){
@@ -816,8 +847,12 @@ function render(){
   else if(view==="prompt")renderPrompt(main);
   else if(view==="backups")renderBackups(main);
   main.append(el("footer","foot","Mini Library · Static offline-first prototype · No automatic ChatGPT synchronization yet"));
+  rememberNavigation();
 }
 persist();render();
+if(!compact&&!params.has("action")&&params.has("game")&&hasGame(params.get("game"))){
+  try{history.replaceState(null,"",location.pathname);}catch(e){}
+}
 // Native HUD's Game Manager links here to ensure the website remains the
 // source of truth. Its Tampermonkey companion syncs saved changes back to Mini.
 if(!compact&&params.has("action")){
