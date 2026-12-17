@@ -37,6 +37,10 @@ body.compact{background:#f6f3ec}body.compact .compact-shell{max-width:780px;marg
 /* Per-game affiliation directory */
 .npc-filters{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}.npc-filters .btn{min-height:30px;padding:5px 11px;border-radius:999px;font-size:12px}.npc-filters .btn[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:#fff}.npc-directory-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.npc-aff-manager .field{margin:0}.npc-aff-row{display:flex;align-items:center;gap:8px;margin:9px 0}.npc-aff-row .field{flex:1;min-width:0}.npc-aff-checks{display:flex;flex-wrap:wrap;gap:7px;margin:5px 0 12px}.npc-aff-option{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--paper);font-size:12px;cursor:pointer}.npc-aff-option input{accent-color:var(--forest);margin:0}.npc-aff-option:has(input:checked){border-color:#8ca998;background:var(--sage)}.npc-profile .npc-profile-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.npc-profile{scroll-margin-top:14px}.npc-aff-row .btn{flex:none}
 @media(max-width:520px){.npc-aff-row{flex-wrap:wrap}.npc-aff-row .field{flex-basis:100%}.npc-profile .game-panel-head{align-items:flex-start}}
+
+/* Optional character appearance and illustration gallery */
+.npc-appearance{margin:14px 0 18px;padding:14px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}.npc-appearance h4{font-size:15px;margin:0 0 10px}.npc-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;margin:10px 0}.npc-art{margin:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--paper);min-width:0}.npc-art-preview{aspect-ratio:4/5;display:grid;place-items:center;background:var(--sage);overflow:hidden;color:var(--muted);font-size:12px;text-align:center;position:relative}.npc-art-preview img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}.npc-art-caption{padding:9px;font-size:12px;overflow-wrap:anywhere;line-height:1.4}.npc-art-caption .field{margin:0 0 8px}.npc-art-caption .btn{margin-top:5px}.npc-art-primary{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--forest);font-weight:650}.npc-art-primary input{accent-color:var(--forest);margin:0}.npc-art-tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:8px 0}.npc-art-tools .field{flex:1;min-width:150px;margin:0}.npc-art-status{font-size:12px;color:var(--muted);margin:7px 0;overflow-wrap:anywhere}.npc-art-status.error{color:#9a4938}.npc-appearance .field.long{min-height:105px}.npc-art-full{display:block;width:100%;border:0;padding:0;background:transparent;cursor:zoom-in}.npc-art-full:focus-visible{outline:2px solid var(--forest);outline-offset:-3px}.npc-art-dialog{max-width:min(92vw,1000px);max-height:92vh;border:1px solid var(--border);border-radius:12px;background:var(--paper);color:var(--ink);padding:12px}.npc-art-dialog::backdrop{background:#15271ecc}.npc-art-dialog img{display:block;max-width:100%;max-height:76vh;object-fit:contain;margin:10px auto 0}.npc-art-dialog .toolbar{gap:12px}
+@media(max-width:480px){.npc-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.npc-art-tools .field{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -130,7 +134,8 @@ function defaultHudMenus(g){
 var NPC_FIELDS=[
   ["name","Name","",false],
   ["role","Role / relationship","Short description shown on the card, e.g. Lottie’s mother who is the inn’s cook",false],
-  ["description","Known facts & description","Detailed profile only: established story facts, appearance, history and current circumstances",true],
+  ["appearance","Appearance","Physical features, clothing, distinctive details, alternate forms…",true],
+  ["description","Known facts & description","Detailed profile only: established story facts, history and current circumstances",true],
   ["personality","Personality","Temperament, habits, strengths and contradictions",true],
   ["desire","Desire","What do they want, deep down?",true],
   ["motivation","Motivation","Why do they want it? What drives their choices?",true],
@@ -175,6 +180,22 @@ function migrateNpcProfiles(g){
   return g.npcProfiles;
 }
 // Affiliation records and membership IDs are game-local. Seed only once.
+// Store either an HTTPS reference or a small browser-local raster image.
+function validNpcArtSource(src){
+  if(typeof src!=="string")return false;
+  if(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(src))return src.length<=140000;
+  try{return src.length<=4096&&new URL(src).protocol==="https:";}catch(e){return false;}
+}
+function normalizeNpcAppearance(p){
+  if(typeof p.appearance!=="string")p.appearance="";
+  var seen=new Set();
+  p.illustrations=(Array.isArray(p.illustrations)?p.illustrations:[]).filter(function(a){
+    if(!a||typeof a.id!=="string"||seen.has(a.id)||!validNpcArtSource(a.src))return false;
+    seen.add(a.id);return true;
+  }).map(function(a){return {id:a.id,src:a.src,caption:typeof a.caption==="string"?a.caption:""};});
+  if(!seen.has(p.primaryIllustrationId))p.primaryIllustrationId=p.illustrations[0]?.id||null;
+  return p;
+}
 function normalizeNpcAffiliations(g){
   var profiles=migrateNpcProfiles(g);
   if(!Array.isArray(g.npcAffiliations)){
@@ -191,7 +212,7 @@ function normalizeNpcAffiliations(g){
     if(!a||typeof a.id!=="string"||!a.id||typeof a.name!=="string"||!a.name.trim()||seen.has(a.id))return false;
     seen.add(a.id);return true;
   });
-  profiles.forEach(function(p){p.affiliationIds=Array.from(new Set((Array.isArray(p.affiliationIds)?p.affiliationIds:[]).filter(function(i){return seen.has(i);})));});
+  profiles.forEach(function(p){normalizeNpcAppearance(p);p.affiliationIds=Array.from(new Set((Array.isArray(p.affiliationIds)?p.affiliationIds:[]).filter(function(i){return seen.has(i);})));});
   return g.npcAffiliations;
 }
 function npcAffiliationNames(g,p){
@@ -210,6 +231,8 @@ function npcPrompt(g){
     var lines=[(p.name||"Unnamed character")+" — "+(p.status==="approved"?"approved characterization":"draft characterization; known facts remain canon")];
     NPC_FIELDS.slice(1).forEach(function(f){var v=String(p[f[0]]||"").trim();if(v)lines.push(f[1]+": "+v);});
     var affiliations=npcAffiliationNames(g,p);if(affiliations.length)lines.push("Affiliations: "+affiliations.join(", "));
+    var art=(p.illustrations||[]).map(function(a){return (a.caption||"Untitled illustration")+(a.id===p.primaryIllustrationId?" (primary portrait)":"");});
+    if(art.length)lines.push("Illustration captions (image contents are not included in this text prompt): "+art.join("; "));
     return lines.join("\n");
   }).join("\n\n");
 }
@@ -280,7 +303,8 @@ function persist(){
   try{
     localStorage.setItem(KEY,JSON.stringify(db));
     document.dispatchEvent(new CustomEvent("mini-library:changed"));
-  }catch(e){showNotice("Browser storage is unavailable or full. Export a backup to protect your save.");}
+    return true;
+  }catch(e){showNotice("Browser storage is unavailable or full. Export a backup to protect your save.");return false;}
 }
 function id(){return "entry-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);}
 function el(tag,className,text){
@@ -516,6 +540,110 @@ function noteCards(panel,value){
 }
 
 // Individual NPC profile form. Unsaved changes never alter the stored game.
+
+// Gallery editing works on a private draft until the profile is saved.
+function npcArtImage(a){
+  var preview=el("div","npc-art-preview"),fallback=el("span","","Image unavailable");
+  preview.append(fallback);
+  if(validNpcArtSource(a.src)){
+    var image=el("img");image.alt=a.caption||"Character illustration";image.loading="lazy";image.referrerPolicy="no-referrer";
+    image.onerror=function(){image.remove();};image.src=a.src;preview.append(image);
+  }
+  return preview;
+}
+function openNpcArt(a){
+  if(!validNpcArtSource(a.src))return;
+  var dialog=el("dialog","npc-art-dialog"),bar=el("div","toolbar"),img=el("img");
+  if(typeof dialog.showModal!=="function"){return;}
+  append(bar,el("strong","",a.caption||"Illustration"),button("Close",function(){dialog.close();},"slim"));
+  img.alt=a.caption||"Character illustration";img.referrerPolicy="no-referrer";img.src=a.src;
+  append(dialog,bar,img);document.body.append(dialog);
+  dialog.addEventListener("close",function(){dialog.remove();});
+  dialog.addEventListener("click",function(e){if(e.target===dialog)dialog.close();});
+  dialog.showModal();
+}
+function readNpcArtFile(file){
+  return new Promise(function(resolve,reject){
+    if(!file||!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>15*1024*1024){reject(new Error("Choose a PNG, JPG or WebP up to 15 MB."));return;}
+    var reader=new FileReader();
+    reader.onerror=function(){reject(new Error("Could not read this image."));};
+    reader.onload=function(){
+      var img=new Image();
+      img.onerror=function(){reject(new Error("Could not decode this image."));};
+      img.onload=function(){
+        try{
+          if(!img.naturalWidth||!img.naturalHeight)throw Error("Invalid image");
+          var canvas=document.createElement("canvas"),ctx=canvas.getContext("2d"),sizes=[960,720,540,400,280],out="";
+          for(var i=0;i<sizes.length;i++){
+            var ratio=Math.min(1,sizes[i]/Math.max(img.naturalWidth,img.naturalHeight));
+            canvas.width=Math.max(1,Math.round(img.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(img.naturalHeight*ratio));
+            ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+            out=canvas.toDataURL("image/webp",0.78);
+            if(validNpcArtSource(out)&&out.length<=140000){resolve(out);return;}
+          }
+          reject(new Error("Image is too large after compression. Try a smaller image or use an HTTPS link."));
+        }catch(e){reject(new Error("Could not prepare this image."));}
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function renderNpcAppearanceView(box,p){
+  var section=el("section","npc-appearance");section.append(el("h4","","Appearance"));
+  var images=p.illustrations||[];
+  if(images.length){
+    var gallery=el("div","npc-gallery");
+    images.forEach(function(a){
+      var figure=el("figure","npc-art"),zoom=button("",function(){openNpcArt(a);},"");
+      zoom.className="npc-art-full";zoom.setAttribute("aria-label","View "+(a.caption||"illustration"));zoom.append(npcArtImage(a));
+      var caption=el("figcaption","npc-art-caption",a.caption||"Untitled illustration");
+      if(a.id===p.primaryIllustrationId)caption.append(el("div","npc-art-primary","Primary portrait"));
+      append(figure,zoom,caption);gallery.append(figure);
+    });
+    section.append(gallery);
+  }
+  if(p.appearance)section.append(el("p","game-reading",p.appearance));
+  if(!images.length&&!p.appearance)section.append(el("p","small","No appearance or illustrations recorded."));
+  box.append(section);
+}
+function renderNpcArtEditor(parent,p){
+  var section=el("div","npc-appearance"),gallery=el("div","npc-gallery"),status=el("p","npc-art-status","");
+  var draft=(p.illustrations||[]).map(function(a){return Object.assign({},a);}),primary=p.primaryIllustrationId||null,pending=0;
+  section.append(el("h4","","Illustrations"));
+  section.append(gallery);
+  function message(text,error){status.textContent=text;status.className="npc-art-status"+(error?" error":"");}
+  function redraw(){
+    gallery.replaceChildren();
+    draft.forEach(function(a){
+      var card=el("div","npc-art"),cap=el("div","npc-art-caption"),input=el("input","field");
+      input.type="text";input.placeholder="e.g. Human form, winter outfit";input.value=a.caption;input.setAttribute("aria-label","Illustration caption");
+      input.addEventListener("input",function(){a.caption=input.value;});
+      var label=el("label","npc-art-primary"),radio=el("input");radio.type="radio";radio.name="npc-primary-portrait";radio.value=a.id;radio.checked=primary===a.id;
+      radio.addEventListener("change",function(){if(radio.checked)primary=a.id;});append(label,radio,el("span","","Primary portrait"));
+      append(cap,input,label,button("Remove",function(){
+        draft=draft.filter(function(x){return x.id!==a.id;});if(primary===a.id)primary=draft[0]?.id||null;redraw();
+      },"slim warn"));
+      append(card,npcArtImage(a),cap);gallery.append(card);
+    });
+  }
+  function add(src){
+    if(!validNpcArtSource(src)){message("Use a direct HTTPS image link or upload a PNG, JPG or WebP.",true);return;}
+    var a={id:id(),src:src,caption:""};draft.push(a);if(!primary)primary=a.id;redraw();message("");
+  }
+  var tools=el("div","npc-art-tools"),url=el("input","field");url.type="url";url.placeholder="https://… (direct image link)";url.setAttribute("aria-label","Illustration image URL");
+  append(tools,url,button("Add link",function(){var value=url.value.trim();if(!/^https:\/\//i.test(value)){message("Enter a direct HTTPS image link.",true);return;}if(validNpcArtSource(value)){add(value);url.value="";}else message("Invalid image link.",true);},"slim"));
+  var upload=el("label","btn slim filebutton","＋ Upload image"),file=el("input");
+  file.type="file";file.accept="image/png,image/jpeg,image/webp";file.setAttribute("aria-label","Upload character illustration");
+  file.addEventListener("change",async function(){
+    var selected=file.files&&file.files[0];file.value="";if(!selected)return;
+    pending++;message("Preparing image…");try{add(await readNpcArtFile(selected));}catch(e){message(e.message||"Could not upload image.",true);}finally{pending--;}
+  });
+  upload.append(file);tools.append(upload);append(section,tools,el("p","small","Uploaded images are resized for browser-local storage. Keep original artwork separately. Linked images must remain accessible."),status);
+  parent.append(section);redraw();
+  return {pending:function(){return pending>0;},values:function(){return {illustrations:draft.map(function(a){return {id:a.id,src:a.src,caption:a.caption.trim()};}),primaryIllustrationId:primary};},error:function(text){message(text,true);}};
+}
+
 function renderNpcProfiles(parent,g){
   var affiliations=normalizeNpcAffiliations(g),profiles=migrateNpcProfiles(g),panel=el("section","panel"),head=el("div","game-panel-head"),detail=el("div"),list=el("div","game-notes game-note-grid"),filters=el("div","npc-filters"),headActions=el("div","npc-directory-actions");
   append(headActions,button("✎ Affiliations",openAffiliations,"slim"),button("＋ Add NPC",function(){openProfile(null,true);},"slim"));
@@ -523,7 +651,7 @@ function renderNpcProfiles(parent,g){
   filters.setAttribute("aria-label","Filter characters by affiliation");
   // The detail comes before the list: opening it moves every card below it.
   append(panel,head,filters,detail,list);parent.append(panel);drawDirectory();
-  function saveDirectory(){g.updatedAt=new Date().toISOString();persist();}
+  function saveDirectory(){g.updatedAt=new Date().toISOString();return persist();}
   function selectedFilter(){
     var selected=npcFilters[g.id];
     return affiliations.some(function(a){return a.id===selected;})?selected:null;
@@ -582,7 +710,7 @@ function renderNpcProfiles(parent,g){
     detail.append(box);if(typeof box.scrollIntoView==="function")box.scrollIntoView({behavior:"smooth",block:"start"});
   }
   function openProfile(existing,editing){
-    var p=existing||{id:id(),status:"draft",name:"",description:"",affiliationIds:[]};
+    var p=existing||{id:id(),status:"draft",name:"",description:"",appearance:"",illustrations:[],primaryIllustrationId:null,affiliationIds:[]};
     detail.replaceChildren();
     var box=el("section","npc-profile"),bar=el("div","game-panel-head");
     var topActions=el("div","npc-profile-actions");
@@ -593,6 +721,7 @@ function renderNpcProfiles(parent,g){
     if(!editing){
       box.append(el("p","npc-status",p.status==="approved"?"Approved characterization":"Draft characterization — suggestions, not established events"));
       NPC_FIELDS.slice(1).forEach(function(f){
+        if(f[0]==="appearance"){renderNpcAppearanceView(box,p);return;}
         if(!String(p[f[0]]||"").trim())return;
         var row=el("div","profile-field");append(row,el("h4","label",f[1]),el("p","game-reading",p[f[0]]));box.append(row);
       });
@@ -600,10 +729,10 @@ function renderNpcProfiles(parent,g){
       if(names.length){var aff=el("div","profile-field");append(aff,el("h4","label","Affiliations"),el("p","game-reading",names.join(" · ")));box.append(aff);}
     }else{
       box.append(el("p","small","Keep established facts in Known facts. Other fields guide the narrator and can remain drafts until you approve them."));
-      var form=el("div","npc-form"),inputs={},affChecks=[];
+      var form=el("div","npc-form"),inputs={},affChecks=[],artEditor;
       NPC_FIELDS.forEach(function(f,i){
         if(i===0)form.append(el("div","npc-section","Identity & canon"));
-        if(i===3){
+        if(f[0]==="personality"){
           form.append(el("h4","label","Affiliations"));
           var choices=el("div","npc-aff-checks");
           g.npcAffiliations.forEach(function(a){
@@ -615,25 +744,33 @@ function renderNpcProfiles(parent,g){
           form.append(choices);
           form.append(el("div","npc-section","Character depth"));
         }
-        if(i===7)form.append(el("div","npc-section","Behavior & voice"));
+        if(f[0]==="flaws")form.append(el("div","npc-section","Behavior & voice"));
         var row=el("div","profile-field"),label=el("label","label",f[1]),input=el(f[3]?"textarea":"input","field"+(f[3]?" long":""));
         if(!f[3])input.type="text";
         input.id="npc-"+f[0];label.htmlFor=input.id;input.value=String(p[f[0]]||"");input.placeholder=f[2];inputs[f[0]]=input;
         append(row,label,input);form.append(row);
+        if(f[0]==="appearance")artEditor=renderNpcArtEditor(form,p);
       });
       var statusLabel=el("label","label","Characterization status"),status=el("select","field");status.id="npc-status";statusLabel.htmlFor=status.id;
       [["draft","Draft — suggested characterization"],["approved","Approved — use as established characterization"]].forEach(function(x){var option=el("option","",x[1]);option.value=x[0];status.append(option);});
       status.value=p.status==="approved"?"approved":"draft";append(form,statusLabel,status);box.append(form);
       var actions=el("div","actions");
       append(actions,button("Save profile",function(){
-        var next=Object.assign({},p);
+        if(artEditor.pending()){artEditor.error("Image is still being prepared. Try saving again once it finishes.");return;}
+        var next=Object.assign({},p,artEditor.values());
         NPC_FIELDS.forEach(function(f){next[f[0]]=inputs[f[0]].value.trim();});
         if(!next.name){inputs.name.focus();return;}
         next.status=status.value==="approved"?"approved":"draft";
         next.affiliationIds=affChecks.filter(function(c){return c.checked;}).map(function(c){return c.value;});
         var ix=profiles.findIndex(function(x){return x.id===next.id;});
+        var previousCast=g.cast,previousUpdated=g.updatedAt;
         if(ix>=0)profiles[ix]=next;else profiles.push(next);
-        syncNpcCast(g);saveDirectory();drawDirectory();openProfile(next,false);
+        syncNpcCast(g);
+        if(!saveDirectory()){
+          if(ix>=0)profiles[ix]=p;else profiles.pop();g.cast=previousCast;g.updatedAt=previousUpdated;
+          artEditor.error("Could not save: browser storage may be full. Remove some images or use image links; your previous saved profile is unchanged.");return;
+        }
+        drawDirectory();openProfile(next,false);
       },"primary"),button("Cancel",function(){detail.replaceChildren();}));
       if(existing)actions.append(button("Remove NPC",function(){
         if(!confirm("Remove "+(p.name||"this NPC")+" from this game's character profiles?"))return;
@@ -851,10 +988,11 @@ function downloadJSON(payload,filename){
 function snapshotCurrent(){
   var g=current();if(!g)return;
   db.snapshots=db.snapshots||[];
+  var previous=db.snapshots.slice();
   db.snapshots.push({id:id(),gameId:g.id,at:new Date().toISOString(),checkpoint:g.checkpoint,
     game:JSON.parse(JSON.stringify(g))});
   if(db.snapshots.length>20)db.snapshots=db.snapshots.slice(-20);
-  persist();showNotice("Save point created. You can restore it from Backups.");
+  if(!persist()){db.snapshots=previous;return;}showNotice("Save point created. You can restore it from Backups.");
 }
 function restoreSnapshot(item){
   if(!confirm("Restore "+item.checkpoint+"? This replaces the current saved facts for that game."))return;
@@ -865,7 +1003,7 @@ function restoreSnapshot(item){
 }
 function importBackup(file){
   if(!file)return;
-  if(file.size>2*1024*1024){showNotice("File too large (2 MB maximum).");return;}
+  if(file.size>8*1024*1024){showNotice("File too large (8 MB maximum).");return;}
   var reader=new FileReader();
   reader.onerror=function(){showNotice("Could not read this backup.");};
   reader.onload=function(){
