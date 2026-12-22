@@ -41,6 +41,9 @@ body.compact{background:#f6f3ec}body.compact .compact-shell{max-width:780px;marg
 /* Optional character appearance and illustration gallery */
 .npc-appearance{margin:14px 0 18px;padding:14px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}.npc-appearance h4{font-size:15px;margin:0 0 10px}.npc-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;margin:10px 0}.npc-art{margin:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--paper);min-width:0}.npc-art-preview{aspect-ratio:4/5;display:grid;place-items:center;background:var(--sage);overflow:hidden;color:var(--muted);font-size:12px;text-align:center;position:relative}.npc-art-preview img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}.npc-art-caption{padding:9px;font-size:12px;overflow-wrap:anywhere;line-height:1.4}.npc-art-caption .field{margin:0 0 8px}.npc-art-caption .btn{margin-top:5px}.npc-art-primary{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--forest);font-weight:650}.npc-art-primary input{accent-color:var(--forest);margin:0}.npc-art-tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:8px 0}.npc-art-tools .field{flex:1;min-width:150px;margin:0}.npc-art-status{font-size:12px;color:var(--muted);margin:7px 0;overflow-wrap:anywhere}.npc-art-status.error{color:#9a4938}.npc-appearance .field.long{min-height:105px}.npc-art-full{display:block;width:100%;border:0;padding:0;background:transparent;cursor:zoom-in}.npc-art-full:focus-visible{outline:2px solid var(--forest);outline-offset:-3px}.npc-art-dialog{max-width:min(92vw,1000px);max-height:92vh;border:1px solid var(--border);border-radius:12px;background:var(--paper);color:var(--ink);padding:12px}.npc-art-dialog::backdrop{background:#15271ecc}.npc-art-dialog img{display:block;max-width:100%;max-height:76vh;object-fit:contain;margin:10px auto 0}.npc-art-dialog .toolbar{gap:12px}
 @media(max-width:480px){.npc-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.npc-art-tools .field{flex-basis:100%}}
+/* Project tracker */
+.project-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 10px}.project-toolbar .field{width:auto;flex:1;min-width:125px}.project-toolbar input.field{flex:2;min-width:150px}.project-counts{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.project-counts .btn[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:white}.project-list{display:grid;gap:9px}.project-card{border:1px solid var(--border);border-radius:11px;background:white;padding:13px;min-width:0}.project-card.done{background:#f2f5ef}.project-card h3{font-size:15px;line-height:1.4;margin:0;overflow-wrap:anywhere}.project-card.done h3{color:var(--muted)}.project-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.project-card-head>div:first-child{flex:1;min-width:0}.project-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px;font-size:11px;color:var(--muted)}.project-tag{padding:3px 7px;border-radius:6px;background:#eef0e9;font-weight:650}.project-tag.waiting{background:#fff0d7;color:#8d642c}.project-tag.active{background:#e6f0e5;color:#39634d}.project-tag.high{background:#f9e6dc;color:#964e36}.project-progress{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--muted);margin-top:10px}.project-progress progress{height:7px;flex:1;max-width:190px;accent-color:var(--forest)}.project-checks{display:grid;gap:6px;margin-top:9px}.project-check{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5;overflow-wrap:anywhere;cursor:pointer}.project-check input{accent-color:var(--forest);margin:3px 0 0;flex:none;width:16px;height:16px}.project-check input:checked+span{text-decoration:line-through;color:var(--muted)}.project-detail{border-top:1px solid var(--border);margin-top:12px;padding-top:10px}.project-detail p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px;font-size:13px;line-height:1.6}.project-detail .actions{margin-top:12px}.project-preview{font-size:13px;line-height:1.5;color:var(--muted);margin:9px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.project-editor{border:1px solid #c9d5ca;background:#f7faf5;border-radius:12px;padding:14px;margin:14px 0;scroll-margin-top:12px}.project-editor .field.long{min-height:96px}.project-edit-check{display:flex;align-items:center;gap:8px;margin:6px 0}.project-edit-check input[type=checkbox]{accent-color:var(--forest);flex:none;width:16px;height:16px}.project-edit-check .field{flex:1;min-width:0}.project-edit-check .btn{flex:none}.project-editor .actions{margin-top:12px}.project-summary{display:grid;gap:0;margin-top:10px}.project-summary-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--border);align-items:flex-start}.project-summary-row strong{display:block;font-size:13px;overflow-wrap:anywhere}.project-summary-row p{font-size:12px;color:var(--muted);margin:4px 0 0;line-height:1.5;overflow-wrap:anywhere}.project-summary-row .project-tag{font-size:11px;white-space:nowrap}.project-general{margin-top:14px}.project-general summary{cursor:pointer;padding:10px 0;font-size:13px;font-weight:700}.project-general .game-reading{font-size:13px;margin:0 0 10px}.project-general .field{margin:7px 0}
+@media(max-width:480px){.project-card-head{flex-wrap:wrap}.project-card-head .actions{margin-left:auto}.project-toolbar input.field{flex-basis:100%}.project-editor{padding:11px}.project-counts .btn{min-height:32px;padding:6px 9px}}
 </style>
 </head>
 <body>
@@ -237,7 +240,79 @@ function npcPrompt(g){
   }).join("\n\n");
 }
 
+// Structured projects are per game. Keep quests as a readable compatibility
+// summary for older HUDs and preserve custom notes from pre-tracker saves.
+const PROJECT_STATUSES=[["todo","To do"],["active","In progress"],["waiting","Waiting"],["done","Done"]];
+const PROJECT_PRIORITIES=[["high","High"],["normal","Normal"],["low","Low"]];
+function projectLabel(options,key){return options.find(function(o){return o[0]===key;})?.[1]||"";}
+function projectRecord(title,category,status,priority,notes,steps){
+  return {id:id(),title:title,category:category,status:status,priority:priority,notes:notes,
+    tasks:(steps||[]).map(function(t){return {id:id(),text:t,done:false};})};
+}
+function starterProjects(){
+  return [
+    projectRecord("Provision shop","Business","active","high","Prioritize the shop before staff-cottage timber; the shop may fund further construction.",["Obtain 2 good planks","Obtain 8 iron brackets","Obtain drawer fittings","Get labor quote"]),
+    projectRecord("Cold cellar","Construction","active","normal","Two ventilation grilles are awaiting fabrication.",["Install reinforced door","Collect 2 ventilation grilles","Enchant quartz","Confirm system upgrade"]),
+    projectRecord("Plumbing","Construction","todo","normal","Inspect existing materials before buying missing components.",["Inspect old fittings and pipes","Obtain missing components","Obtain 8 drainage stones"]),
+    projectRecord("Staff cottage","Construction","todo","low","Lower priority. Materials: 6/16 planks, 0/20 stones, 0/12 tiles, 0/4 panes.",["Obtain remaining planks","Obtain stones","Obtain tiles","Obtain panes"]),
+    projectRecord("Bathhouse","Construction","waiting","normal","Awaits working plumbing.",[]),
+    projectRecord("Tobin’s five bedframes","Orders","waiting","normal","22c due on delivery.",["Receive bedframes","Pay 22c on delivery"])
+  ];
+}
+function projectText(tracker){
+  var lines=(tracker.items||[]).map(function(p){
+    var text="["+projectLabel(PROJECT_STATUSES,p.status)+" | "+projectLabel(PROJECT_PRIORITIES,p.priority)+" priority"+(p.category?" | "+p.category:"")+"] "+p.title;
+    if(p.notes)text+="\n  Notes: "+p.notes;
+    (p.tasks||[]).forEach(function(t){text+="\n  "+(t.done?"[x]":"[ ]")+" "+t.text;});
+    return text;
+  });
+  if(tracker.notes)lines.push((lines.length?"General project notes:\n":"")+tracker.notes);
+  return lines.join("\n\n");
+}
+function normalizeProjectTracker(g){
+  var previous=typeof g.quests==="string"?g.quests:"";
+  var tracker=g.projectTracker;
+  if(!tracker||typeof tracker!=="object"||!Array.isArray(tracker.items)){
+    // Seed only the exact built-in starting checkpoint. Never infer tasks
+    // from newer/custom saved prose, which is retained verbatim below.
+    var original=starterGame().quests;
+    var seed=g.id==="the-last-hearth"&&previous===original;
+    tracker={items:seed?starterProjects():[],notes:seed?"":previous};
+  }else{
+    var seen=new Set();
+    tracker.items=tracker.items.filter(function(p){return p&&typeof p.title==="string"&&p.title.trim();}).map(function(p){
+      var item={id:typeof p.id==="string"&&p.id&&!seen.has(p.id)?p.id:id(),title:p.title.trim(),category:typeof p.category==="string"?p.category.trim():"",
+        status:projectLabel(PROJECT_STATUSES,p.status)?p.status:"todo",priority:projectLabel(PROJECT_PRIORITIES,p.priority)?p.priority:"normal",
+        notes:typeof p.notes==="string"?p.notes:"",tasks:[]};
+      seen.add(item.id);
+      var taskIds=new Set();
+      item.tasks=(Array.isArray(p.tasks)?p.tasks:[]).filter(function(t){return t&&typeof t.text==="string"&&t.text.trim();}).map(function(t){
+        var task={id:typeof t.id==="string"&&t.id&&!taskIds.has(t.id)?t.id:id(),text:t.text.trim(),done:t.done===true};taskIds.add(task.id);return task;
+      });
+      return item;
+    });
+    tracker.notes=typeof tracker.notes==="string"?tracker.notes:"";
+    // If an older client edited the plain-text field, retain the edit rather than silently losing it.
+    if(previous&&previous!==projectText(tracker)&&previous!==tracker.notes){
+      tracker.notes+=(tracker.notes?"\n\n":"")+previous;
+    }
+  }
+  g.projectTracker=tracker;
+  g.quests=projectText(tracker);
+  return tracker;
+}
+function saveProjectTracker(g,tracker){
+  var before=g.projectTracker,oldText=g.quests,oldDate=g.updatedAt;
+  g.projectTracker=tracker;g.quests=projectText(tracker);g.updatedAt=new Date().toISOString();
+  if(persist())return true;
+  g.projectTracker=before;g.quests=oldText;g.updatedAt=oldDate;return false;
+}
+function sortedProjects(items){
+  var priority={high:0,normal:1,low:2},status={active:0,todo:1,waiting:2,done:3};
+  return items.slice().sort(function(a,b){return (a.status==="done")-(b.status==="done")||priority[a.priority]-priority[b.priority]||status[a.status]-status[b.status];});
+}
 function normalizeHudGame(g){
+  normalizeProjectTracker(g);
   normalizeNpcAffiliations(g);
   if(!Array.isArray(g.hudMenus))g.hudMenus=defaultHudMenus(g);
   if(!g.hudCompactMenuId)g.hudCompactMenuId=g.hudMenus[0]?.id||"overview";
@@ -261,6 +336,7 @@ var NAV_KEY="mini-library-navigation-v1";
 var view="library", active=db.active||db.games[0]?.id||null;
 var gameTab="overview";
 var npcFilters=Object.create(null);
+var projectViews=Object.create(null);
 var params=new URLSearchParams(location.search);
 var compact=params.get("view")==="compact";
 var validPages=["library","game","prompt","backups"];
@@ -418,7 +494,7 @@ function summaryCard(main,g){
 var fields=[
   ["identity","Identity & style",[["title","Game title",false],["icon","Game icon (emoji)",false],["coverUrl","Cover image URL (optional HTTPS image link)",false],["summary","One-line description",true],["checkpoint","Current day / checkpoint",false],["quickStats","Compact tracker stats: label|value, one per line",true]]],
   ["canon","Characters & game rules",[["protagonist","Player character",true],["rules","Narration rules and boundaries",true],["world","World and permanent canon",true],["cast","Important NPCs and relationships (managed in Characters)",true]]],
-  ["state","Current state",[["scene","Where the story is paused",true],["inventory","Inventory & known resources",true],["finances","Treasury, commitments, and debts",true],["quests","Projects, quests, and priorities",true]]]
+  ["state","Current state",[["scene","Where the story is paused",true],["inventory","Inventory & known resources",true],["finances","Treasury, commitments, and debts",true],["quests","Projects & tasks (managed in Projects)",true]]]
 ];
 function renderHudMenus(main,g){
   normalizeHudGame(g);
@@ -783,6 +859,180 @@ function renderNpcProfiles(parent,g){
   }
 }
 
+function projectBadge(label,kind){return el("span","project-tag "+(kind||""),label);}
+function projectOverviewRow(p){
+  var row=el("div","project-summary-row"),body=el("div"),next=p.tasks.find(function(t){return !t.done;});
+  body.append(el("strong","",p.title));
+  if(next)body.append(el("p","",next.text));
+  else if(p.notes)body.append(el("p","project-preview",p.notes));
+  append(row,body,projectBadge(projectLabel(PROJECT_STATUSES,p.status),p.status));
+  return row;
+}
+function renderProjectOverview(main,g){
+  var panel=el("section","panel"),head=el("div","game-panel-head"),tracker=g.projectTracker;
+  var open=sortedProjects(tracker.items.filter(function(p){return p.status!=="done";}));
+  append(head,el("h2","","Current priorities"),button("Open projects",function(){showGameTab("projects");},"slim"));
+  panel.append(head);
+  if(open.length){
+    panel.append(el("p","small",open.length+" open "+(open.length===1?"project":"projects")+" · "+open.filter(function(p){return p.priority==="high";}).length+" high priority"));
+    var list=el("div","project-summary");open.slice(0,4).forEach(function(p){list.append(projectOverviewRow(p));});panel.append(list);
+  }else panel.append(el("p","small",tracker.notes?"Your previous project notes are in Projects.":"No unfinished projects."));
+  main.append(panel);
+}
+function renderProjects(main,g){
+  var panel=el("section","panel"),head=el("div","game-panel-head"),editor=el("div"),filterBar=el("div","project-counts"),
+      toolbar=el("div","project-toolbar"),list=el("div","project-list"),general=el("div","project-general");
+  var state=projectViews[g.id]||(projectViews[g.id]={status:"open",category:"",query:"",expanded:new Set()});
+  var search=el("input","field"),category=el("select","field");
+  search.type="search";search.placeholder="Search projects and tasks…";search.value=state.query;search.setAttribute("aria-label","Search projects and tasks");
+  category.setAttribute("aria-label","Filter by category");
+  append(toolbar,search,category);
+  var add=button("＋ Add project",function(){showEditor(projectRecord("","","todo","normal","",[]),false);},"primary");
+  append(head,el("h2","","Projects & tasks"),add);
+  append(panel,head,editor,filterBar,toolbar,list,general);main.append(panel);
+  function tracker(){return g.projectTracker;}
+  function commit(items,notes){
+    return saveProjectTracker(g,{items:items,notes:notes===undefined?tracker().notes:notes});
+  }
+  function change(p,patch){
+    var next=tracker().items.map(function(x){return x.id===p.id?Object.assign({},x,patch):x;});
+    if(!commit(next))return false;draw();return true;
+  }
+  function draw(){
+    var items=tracker().items;
+    filterBar.replaceChildren();
+    var filters=[["open","Open"],["all","All"]].concat(PROJECT_STATUSES);
+    filters.forEach(function(f){
+      var count=items.filter(function(p){return f[0]==="all"||(f[0]==="open"?p.status!=="done":p.status===f[0]);}).length;
+      var b=button(f[1]+" · "+count,function(){state.status=f[0];draw();},"slim");
+      b.setAttribute("aria-pressed",String(state.status===f[0]));filterBar.append(b);
+    });
+    var cats=Array.from(new Set(items.map(function(p){return p.category;}).filter(Boolean))).sort(function(a,b){return a.localeCompare(b);});
+    if(state.category&&!cats.includes(state.category))state.category="";
+    category.replaceChildren();var all=el("option","","All categories");all.value="";category.append(all);
+    cats.forEach(function(c){var o=el("option","",c);o.value=c;category.append(o);});category.value=state.category;
+    list.replaceChildren();
+    var q=state.query.trim().toLowerCase();
+    var visible=sortedProjects(items.filter(function(p){
+      return (state.status==="all"||(state.status==="open"?p.status!=="done":p.status===state.status))
+        &&(!state.category||p.category===state.category)
+        &&(!q||[p.title,p.notes,p.category].concat(p.tasks.map(function(t){return t.text;})).join(" ").toLowerCase().includes(q));
+    }));
+    visible.forEach(function(p){list.append(card(p));});
+    if(!visible.length)list.append(el("div","empty",items.length?"No projects match these filters.":"No projects yet. Add a project or a standalone task."));
+  }
+  function check(p,t){
+    var label=el("label","project-check"),input=el("input");input.type="checkbox";input.checked=t.done;
+    input.onchange=function(){
+      var tasks=p.tasks.map(function(x){return x.id===t.id?Object.assign({},x,{done:input.checked}):x;});
+      if(!change(p,{tasks:tasks}))input.checked=t.done;
+    };
+    append(label,input,el("span","",t.text));return label;
+  }
+  function card(p){
+    var expanded=state.expanded.has(p.id),box=el("article","project-card"+(p.status==="done"?" done":"")),
+      top=el("div","project-card-head"),identity=el("div"),meta=el("div","project-meta"),actions=el("div","actions"),
+      checked=p.tasks.filter(function(t){return t.done;}).length,next=p.tasks.find(function(t){return !t.done;});
+    append(identity,el("h3","",p.title),meta);
+    meta.append(projectBadge(projectLabel(PROJECT_STATUSES,p.status),p.status));
+    if(p.priority!=="normal")meta.append(projectBadge(projectLabel(PROJECT_PRIORITIES,p.priority)+" priority",p.priority));
+    if(p.category)meta.append(el("span","",p.category));
+    var edit=button("✎ Edit",function(){showEditor(p,true);},"slim");edit.setAttribute("aria-label","Edit "+p.title);
+    var toggle=button(expanded?"Close details":"View details",function(){
+      if(expanded)state.expanded.delete(p.id);else state.expanded.add(p.id);draw();
+    },"slim");
+    toggle.setAttribute("aria-expanded",String(expanded));toggle.setAttribute("aria-label",(expanded?"Close details for ":"View details for ")+p.title);
+    append(actions,edit,toggle);append(top,identity,actions);box.append(top);
+    if(p.tasks.length){
+      var progress=el("div","project-progress"),bar=el("progress");bar.max=p.tasks.length;bar.value=checked;bar.setAttribute("aria-label",checked+" of "+p.tasks.length+" steps completed");
+      append(progress,bar,el("span","",checked+"/"+p.tasks.length+" steps"));box.append(progress);
+    }
+    if(!expanded){
+      if(p.status!=="done"&&next){var quick=el("div","project-checks");quick.append(check(p,next));box.append(quick);}
+      else if(p.notes)box.append(el("p","project-preview",p.notes));
+    }else{
+      var detail=el("div","project-detail");
+      if(p.notes)detail.append(el("p","",p.notes));
+      if(p.tasks.length){var tasks=el("div","project-checks");p.tasks.forEach(function(t){tasks.append(check(p,t));});detail.append(tasks);}
+      var footer=el("div","actions");
+      footer.append(button(p.status==="done"?"Reopen project":"Mark done",function(){
+        if(p.status!=="done"&&p.tasks.some(function(t){return !t.done;})&&!confirm("Mark this project done even though some checklist steps are unchecked?"))return;
+        if(p.status==="done"){state.status="open";change(p,{status:"todo"});}
+        else change(p,{status:"done"});
+      },p.status==="done"?"slim":"primary slim"));
+      detail.append(footer);box.append(detail);
+    }
+    return box;
+  }
+  function showEditor(p,existing){
+    editor.replaceChildren();add.disabled=true;list.inert=true;filterBar.inert=true;toolbar.inert=true;general.inert=true;
+    var form=el("section","project-editor"),bar=el("div","game-panel-head"),draft=JSON.parse(JSON.stringify(p));
+    form.setAttribute("aria-label",existing?"Edit project":"New project");
+    function close(){editor.replaceChildren();add.disabled=false;list.inert=false;filterBar.inert=false;toolbar.inert=false;general.inert=false;add.focus();}
+    append(bar,el("h3","",existing?"Edit project":"New project"),button("Cancel",close,"slim"));form.append(bar);
+    function field(parent,label,tag,value,placeholder){
+      var wrap=el("label","label",label),input=el(tag,"field"+(tag==="textarea"?" long":""));
+      input.value=value||"";if(placeholder)input.placeholder=placeholder;wrap.append(input);parent.append(wrap);return input;
+    }
+    function selectField(parent,label,options,value){
+      var wrap=el("label","label",label),input=el("select","field");
+      options.forEach(function(o){var opt=el("option","",o[1]);opt.value=o[0];input.append(opt);});
+      input.value=value;wrap.append(input);parent.append(wrap);return input;
+    }
+    var title=field(form,"Project / task name","input",draft.title,"e.g. Expand the greenhouse");
+    title.required=true;
+    var two=el("div","two"),status=selectField(two,"Status",PROJECT_STATUSES,draft.status),priority=selectField(two,"Priority",PROJECT_PRIORITIES,draft.priority);form.append(two);
+    var cat=field(form,"Category (optional)","input",draft.category,"e.g. Construction, Errands, Research");
+    var notes=field(form,"Notes / requirements (optional)","textarea",draft.notes,"What needs to happen? Include costs, promises, dependencies, or reminders.");
+    form.append(el("label","label","Checklist (optional)"));
+    var rows=el("div"),steps=[];
+    function stepRow(t,focus){
+      var row=el("div","project-edit-check"),done=el("input"),input=el("input","field");
+      done.type="checkbox";done.checked=t.done;done.setAttribute("aria-label","Step completed");
+      input.type="text";input.value=t.text;input.placeholder="Next action";input.setAttribute("aria-label","Checklist step");
+      var step={id:t.id,row:row,done:done,input:input};steps.push(step);
+      append(row,done,input,button("Remove",function(){steps=steps.filter(function(x){return x!==step;});row.remove();},"slim warn"));rows.append(row);if(focus)input.focus();
+    }
+    draft.tasks.forEach(function(t){stepRow(t,false);});
+    append(form,rows,button("＋ Add step",function(){stepRow({id:id(),text:"",done:false},true);},"slim"));
+    var bottom=el("div","actions"),error=el("div","status","");error.setAttribute("role","status");
+    append(bottom,button("Save project",function(){
+      if(!title.value.trim()){title.focus();error.textContent="Enter a project or task name.";return;}
+      var next={id:draft.id,title:title.value.trim(),category:cat.value.trim(),status:status.value,priority:priority.value,notes:notes.value.trim(),
+        tasks:steps.map(function(t){return {id:t.id,text:t.input.value.trim(),done:t.done.checked};}).filter(function(t){return t.text;})};
+      var items=tracker().items.slice(),ix=items.findIndex(function(x){return x.id===next.id;});
+      if(ix>=0)items[ix]=next;else items.push(next);
+      if(!commit(items)){error.textContent="Could not save. Your previous project data is unchanged.";return;}
+      state.status=next.status==="done"?"done":"open";state.category="";state.query="";search.value="";state.expanded.add(next.id);
+      close();draw();
+    },"primary"),button("Cancel",close));
+    if(existing)bottom.append(button("Delete project",function(){
+      if(!confirm("Delete "+p.title+" and its checklist?"))return;
+      if(!commit(tracker().items.filter(function(x){return x.id!==p.id;}))){error.textContent="Could not delete. Your project is unchanged.";return;}
+      state.expanded.delete(p.id);close();draw();
+    },"warn"));
+    append(form,bottom,error);editor.append(form);title.focus();if(typeof form.scrollIntoView==="function")form.scrollIntoView({block:"start",behavior:"smooth"});
+  }
+  function drawNotes(){
+    general.replaceChildren();
+    var details=el("details"),summary=el("summary","","General project notes"),note=el("p","game-reading",tracker().notes||"No general notes.");
+    if(tracker().notes&&!tracker().items.length)details.open=true;
+    var edit=button("✎ Edit notes",function(){
+      var input=el("textarea","field long");input.value=tracker().notes;input.setAttribute("aria-label","General project notes");
+      var actions=el("div","actions"),error=el("p","status","");
+      append(actions,button("Save notes",function(){
+        if(commit(tracker().items,input.value.trim())){drawNotes();general.querySelector("details").open=true;}
+        else error.textContent="Could not save. Your previous notes are unchanged.";
+      },"primary slim"),button("Cancel",function(){drawNotes();general.querySelector("details").open=true;},"slim"));
+      details.replaceChildren(summary,input,actions,error);input.focus();
+    },"slim");
+    append(details,summary,note,edit);general.append(details);
+  }
+  search.oninput=function(){state.query=search.value;draw();};
+  category.onchange=function(){state.category=category.value;draw();};
+  draw();drawNotes();
+}
+
 function renderOverview(main,g){
   readingPanel(main,g,"quickStats","At a glance",function(panel){
     var stats=el("div","stats");
@@ -790,7 +1040,7 @@ function renderOverview(main,g){
     stats.style.marginTop="12px";panel.append(stats);
   });
   readingPanel(main,g,"scene","Current scene");
-  readingPanel(main,g,"quests","Current priorities");
+  renderProjectOverview(main,g);
   var recent=el("section","panel"),head=el("div","game-panel-head");
   append(head,el("h2","","Recent journal"),button("View journal",function(){showGameTab("journal");},"slim"));recent.append(head);
   var entries=el("div","game-journal-preview");
@@ -806,6 +1056,10 @@ function renderGameSettings(main,g){
     var wrap=el("details","editor");if(index===0)wrap.open=true;
     wrap.append(el("summary","",section[1]));
     section[2].forEach(function(field){
+      if(field[0]==="quests"){
+        wrap.append(el("p","hint","Projects and general notes are maintained in the project tracker."),button("Open project tracker",function(){showGameTab("projects");},"slim"));
+        return;
+      }
       if(field[0]==="cast"){
         wrap.append(el("p","hint","NPC summaries are maintained by the individual character profiles."),button("Open character profiles",function(){showGameTab("characters");},"slim"));
         return;
@@ -848,7 +1102,7 @@ function renderGame(main){
     case "world":readingPanel(body,g,"world",g.id==="the-last-hearth"?"The inn & surroundings":"World & canon",noteCards);break;
     case "finances":readingPanel(body,g,"finances",g.id==="the-last-hearth"?"Treasury & commitments":"Resources & commitments");break;
     case "inventory":readingPanel(body,g,"inventory","Inventory & resources");break;
-    case "projects":readingPanel(body,g,"quests","Projects & quests");break;
+    case "projects":renderProjects(body,g);break;
     case "journal":renderJournal(body,g);break;
     case "settings":renderGameSettings(body,g);break;
   }
@@ -916,7 +1170,8 @@ function composePrompt(g,extra){
     "TREASURY / COMMITMENTS",
     g.finances||"Not recorded",
     "",
-    "OPEN PROJECTS / QUESTS",
+    "PROJECT TRACKER — STATUS, PRIORITIES & CHECKLISTS",
+    "Checked steps and Done projects are completed as recorded; Waiting items are pending, not completed. Do not advance them or assume completion without confirmation.",
     g.quests||"Not recorded",
     "",
     "MOST RECENT CONFIRMED EVENTS",
